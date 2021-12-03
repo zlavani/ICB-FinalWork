@@ -45,6 +45,8 @@ def convertir_fechas(archivoCsv):
 
 
 # %%
+#01 NO2##########################################################################
+
 archivoAire = "calidad-aire.csv"
 archivoEstaciones = "estaciones-ambientales.csv"
 
