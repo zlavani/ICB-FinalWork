@@ -103,6 +103,7 @@ def crearListasNO2(archivocsv):
 
 #? 03 UPSORT #############################################################################
 
+"""función auxiliar de upSort, busca y devuelve la posición del minimo de una lista que le dés"""
 def minPos(lista):
     posMin = 0
     for i in range(len(lista)):
@@ -110,18 +111,61 @@ def minPos(lista):
             posMin = i
     return posMin
 
-
-def upSort(fechas, a, b, c, d):
+"""Ordena la lista fechas, y en paralelo tambien cambia las respectivas posiciones en las otras listas.
+Basado en el algoritmo de ordenamiento upSort"""
+def upSort(fechas,a,b,c,d):
     for i in range(len(fechas)):
-        if i % 50 == 0:
+        if i % 50 == 0:     #########################################
             print(i)
         posMin = i+minPos(fechas[i:])
-        fechas[i], fechas[posMin] = fechas[posMin], fechas[i]
-        a[i], a[posMin] = a[posMin], a[i]
-        b[i], b[posMin] = b[posMin], b[i]
-        c[i], c[posMin] = c[posMin], c[i]
-        d[i], d[posMin] = d[posMin], d[i]
-    return fechas, a, b, c, d
+        fechas[i],fechas[posMin]=fechas[posMin],fechas[i]
+        a[i],a[posMin]=a[posMin],a[i]
+        b[i],b[posMin]=b[posMin],b[i]
+        c[i],c[posMin]=c[posMin],c[i]
+        d[i],d[posMin]=d[posMin],d[i]
+    return fechas,a,b,c,d
+
+#QUICKSORT#################################################################################
+
+"""Acomoda los elementos de las listas a,b,c y d, en función del ordenamiento (creciente) de
+la lista 'lista'. El reordenamiento de los elementos se realiza según sean mayores o menores a
+un pivote (como indica el algoritmode quickSort). Reordena, devuelve la posición donde se encuentra
+(y le corresponde) al pivote."""
+def moverMayoresYMenores(lista,a,b,c,d,inicio,fin):
+    pivote=lista[inicio]
+    punIz=inicio+1
+    punDe=fin
+    while punIz<=punDe:
+        while punIz<=punDe and lista[punIz]<=pivote:
+            punIz+=1
+        while lista[punDe]>pivote:
+            punDe-=1
+        if punIz<punDe:
+            lista[punIz],lista[punDe]=lista[punDe],lista[punIz]
+            a[punIz],a[punDe]=a[punDe],a[punIz]
+            b[punIz],b[punDe]=b[punDe],b[punIz]
+            c[punIz],c[punDe]=c[punDe],c[punIz]
+            d[punIz],d[punDe]=d[punDe],d[punIz]
+    lista[inicio],lista[punDe]=lista[punDe],lista[inicio]
+    a[inicio],a[punDe]=a[punDe],a[inicio]
+    b[inicio],b[punDe]=b[punDe],b[inicio]
+    c[inicio],c[punDe]=c[punDe],c[inicio]
+    d[inicio],d[punDe]=d[punDe],d[inicio]
+    return punDe
+
+"""función auxiliar de quickSort, recibe cinco listas y las posiciones (inici y fin)
+entre los cuales se encuentran los elemento que se desean ordenar."""
+def quickSortAux(lista,a,b,c,d,inicio,fin):
+    if inicio<fin:
+        posPivote=moverMayoresYMenores(lista,a,b,c,d,inicio,fin)
+        quickSortAux(lista,a,b,c,d,inicio,posPivote-1)
+        quickSortAux(lista,a,b,c,d,posPivote+1,fin)
+
+"""Recibe sólo las cinco listas, y indica los parámetros necesarios para que función
+quickSortAux pueda funcionar correctamente"""
+def quickSort(lista,a,b,c,d):
+    quickSortAux(lista,a,b,c,d,0,len(lista)-1)
+    return print("Quicksort finalizado!")
 
 #? 03 Breakpoint  Guardar y Leer #############################################################################
 #
@@ -196,3 +240,20 @@ guardar_listas(fechas, CeNO2, CoNO2, BoNO2, PaNO2)
 
 print("Termine")
 # %%
+#04 SEMANAS############################################################################
+
+"""recibe una lista de fechas (ordenadas) en formato datetime, busca y devuelve el primer y
+último lunes en ese rango de fechas"""
+def buscarPrimeryUltimoLunes(Fechas):
+    i=0
+    j=len(Fechas)-1
+    while dt.datetime.strftime(Fechas[i],"%A")!="Monday":
+        i+=1
+    while dt.datetime.strftime(Fechas[j],"%A")!="Sunday":
+        j-=1
+    primerLunes=Fechas[i].replace(hour=0,minute=0,second=0)
+    ultimoLunes=(Fechas[j]+dt.timedelta(days=1)).replace(hour=0,minute=0,second=0)
+    return primerLunes,ultimoLunes
+
+#def crearListaDeLunes(primerLunes,ultimoLunes):
+
