@@ -2,52 +2,46 @@
 import csv
 import datetime as dt
 
-
 #01 FECHAS##########################################################################
 
-def datosCrudosFechasHoras(archivoCsv):
+def crearListasCrudasDeFechasYHoras(archivoCsv):
     with open(archivoCsv, "rt") as archivo:
-        filas = csv.reader(archivo)
+        filas=csv.reader(archivo)
         next(filas)
-        fechasNoDatetime = []
-        horasInt = []
+        fechasStr=[]
+        horasInt=[]
         for i in filas:
-            fechasNoDatetime.append(i[0][:2]+"/"+i[0][2:5]+"/"+i[0][5:9])
+            fechasStr.append(i[0][:2]+i[0][2:5]+i[0][5:9])
             horasInt.append(int(i[1]))
-    return fechasNoDatetime, horasInt
+    return fechasStr,horasInt
 
-
-def fechasToDatetime(lista):
-    fechasDatetime = []
+def pasarFechasAFormatoDatetime(lista):
+    fechasDatetime=[]
     for i in lista:
-        fechasDatetime.append(dt.datetime.strptime(i, "%d/%b/%Y"))
+        fechasDatetime.append(dt.datetime.strptime(i,"%d%b%Y"))
     return fechasDatetime
 
-
-def horasDiasSeparados(listaHorasInt):
-    horasCuradas = []
-    diasExtras = []
+def sacarDiasDeHorasMayoresA24(listaHorasInt):
+    horas=[]
+    dias=[]
     for i in listaHorasInt:
-        if i >= 24:
-            horasCuradas.append(i % 24)
-            diasExtras.append(i//24)
+        if i>=24:
+            horas.append(i%24)
+            dias.append(i//24)
         else:
-            horasCuradas.append(i)
-            diasExtras.append(0)
-    return horasCuradas, diasExtras
+            horas.append(i)
+            dias.append(0)
+    return horas,dias
 
-
+#FUNCIÓN PRINCIPAL#
 def convertir_fechas(archivoCsv):
-    fechasNoDatetime, horasInt = datosCrudosFechasHoras(
-        archivoCsv)
-    fechasDatetime = fechasToDatetime(fechasNoDatetime)
-    horasCuradas, diasExtras = horasDiasSeparados(
-        horasInt)
-    fechasHorasDatetime = []
+    fechasStr,horasInt=crearListasCrudasDeFechasYHoras(archivoCsv)
+    fechasDatetime=pasarFechasAFormatoDatetime(fechasStr)
+    horas,dias=sacarDiasDeHorasMayoresA24(horasInt)
+    fechas=[]
     for i in range(len(fechasDatetime)):
-        fechasHorasDatetime.append(
-            fechasDatetime[i]+dt.timedelta(days=diasExtras[i], hours=horasCuradas[i]))
-    return fechasHorasDatetime
+        fechas.append(fechasDatetime[i]+dt.timedelta(days=dias[i],hours=horas[i]))
+    return fechas
 
 
 # %%
