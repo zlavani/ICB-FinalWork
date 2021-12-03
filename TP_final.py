@@ -255,5 +255,19 @@ def buscarPrimeryUltimoLunes(Fechas):
     ultimoLunes=(Fechas[j]+dt.timedelta(days=1)).replace(hour=0,minute=0,second=0)
     return primerLunes,ultimoLunes
 
-#def crearListaDeLunes(primerLunes,ultimoLunes):
+"""recibe en formato datetime un lunes inicial, y un  lunes final, y crea una lista con todos los lunes
+(en formato datetime) entre esos dos parámetros de entrada"""
+def crearListaDeLunes(primerLunes,ultimoLunes):
+    listaDeLunes=[]
+    i=primerLunes
+    while i<=ultimoLunes:
+        listaDeLunes.append(i)
+        i+=dt.timedelta(days=7)
+    return listaDeLunes
+
+def crearListaDeListas(listaLunes):
+    listaDeListas=[]
+    for i in range(len(listaLunes)-1):
+        listaDeListas.append([])
+    return listaDeListas
 
