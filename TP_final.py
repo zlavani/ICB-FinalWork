@@ -2,7 +2,7 @@
 import csv
 import datetime as dt
 
-#01  #?FECHAS##########################################################################
+#? 01 FECHAS ##########################################################################
 
 
 def crearListasCrudasDeFechasYHoras(archivoCsv):
@@ -59,7 +59,7 @@ def convertir_fechas(archivoCsv):
     return fechas
 
 
-#02 #?NO2##########################################################################
+#? 02 NO2 ##########################################################################
 
 
 def crearListasStrNO2(archivoCsv):
@@ -101,7 +101,7 @@ def crearListasNO2(archivocsv):
     return CeNO2, CoNO2, BoNO2, PaNO2
 
 
-#03 #?UPSORT#############################################################################
+#? 03 UPSORT #############################################################################
 
 def minPos(lista):
     posMin = 0
@@ -123,14 +123,76 @@ def upSort(fechas, a, b, c, d):
         d[i], d[posMin] = d[posMin], d[i]
     return fechas, a, b, c, d
 
+#? 03 Breakpoint  Guardar y Leer #############################################################################
+#
+
+
+def guardar_listas(fechas, CeNO2, CoNO2, BoNO2, PaNO2):
+    with open("listas/fechas.txt", "w") as archivo:
+        for element in fechas:
+            archivo.write(element.strftime("%Y, %m, %d, %H, %M") + "\n")
+
+    with open("listas/CeNO2.txt", "w") as archivo:
+        for element in CeNO2:
+            archivo.write(str(element) + "\n")
+
+    with open("listas/CoNO2.txt", "w") as archivo:
+        for element in CoNO2:
+            archivo.write(str(element) + "\n")
+
+    with open("listas/BoNO2.txt", "w") as archivo:
+        for element in BoNO2:
+            archivo.write(str(element) + "\n")
+
+    with open("listas/PaNO2.txt", "w") as archivo:
+        for element in PaNO2:
+            archivo.write(str(element) + "\n")
+
+
+def leer_listas():
+    fechas = []
+    CeNO2 = []
+    CoNO2 = []
+    BoNO2 = []
+    PaNO2 = []
+    with open('listas/fechas.txt', 'r') as archivo:
+        for line in archivo:
+            linea = line[:-1]
+            fechas.append(dt.datetime.strptime(linea, "%Y, %m, %d, %H, %M"))
+    with open("listas/CeNO2.txt", "r") as archivo:
+        for line in archivo:
+            linea = line[:-1]
+            CeNO2.append(float(linea))
+    with open("listas/CoNO2.txt", "r") as archivo:
+        for line in archivo:
+            linea = line[:-1]
+            CoNO2.append(float(linea))
+    with open("listas/BoNO2.txt", "r") as archivo:
+        for line in archivo:
+            linea = line[:-1]
+            BoNO2.append(float(linea))
+    with open("listas/PaNO2.txt", "r") as archivo:
+        for line in archivo:
+            linea = line[:-1]
+            PaNO2.append(float(linea))
+    return fechas, CeNO2, CoNO2, BoNO2, PaNO2
+
 
 archivocsv = "calidad-aire.csv"
 archivoEstaciones = "estaciones-ambientales.csv"
 
 # 01 Fechas
 fechas = convertir_fechas(archivocsv)
-# print(fechas)
-# 02
 
-# print(crearListasNO2(archivocsv))
-print(len(crearListasNO2(archivocsv)))
+# 02
+CeNO2, CoNO2, BoNO2, PaNO2 = crearListasNO2(archivocsv)
+
+# 03
+upSort(fechas, CeNO2, CoNO2, BoNO2, PaNO2)
+
+# 03 bis
+guardar_listas(fechas, CeNO2, CoNO2, BoNO2, PaNO2)
+
+
+print("Termine")
+# %%
