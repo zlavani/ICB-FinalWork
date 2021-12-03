@@ -265,6 +265,7 @@ def crearListaDeLunes(primerLunes,ultimoLunes):
         i+=dt.timedelta(days=7)
     return listaDeLunes
 
+"""Sabiendo/recibiendo la lista de n cantidad de lunes, crea una lista n-1 cantidad de listas vacias."""
 def crearListaDeListas(listaLunes):
     listaDeListas=[]
     for i in range(len(listaLunes)-1):
