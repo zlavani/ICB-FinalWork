@@ -48,7 +48,19 @@ def convertir_fechas(archivoCsv):
 archivoAire = "calidad-aire.csv"
 archivoEstaciones = "estaciones-ambientales.csv"
 
-# 01 Fechas
-fechas = convertir_fechas(archivoAire)
+"""Recibe un archivo .csv, y devuelve la mediciones de NO2 aún como string"""
+def crearListasStrNO2(archivoCsv):
+    with open(archivoCsv,"rt") as archivoCsv:
+        filas=csv.reader(archivoCsv)
+        next(filas)
+        NO2CeStr,NO2CoStr,NO2BoStr,NO2PaStr=[],[],[],[]
+        for i in filas:
+            NO2CeStr.append(i[3])
+            NO2CoStr.append(i[6])
+            NO2BoStr.append(i[9])
+            NO2PaStr.append(i[12])
+    return NO2CeStr,NO2CoStr,NO2BoStr,NO2PaStr
 
-# 02
+# 01 Fechas
+fechas=convertir_fechas(archivoAire)
+print(fechas)
