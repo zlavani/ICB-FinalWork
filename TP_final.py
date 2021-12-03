@@ -43,11 +43,14 @@ def convertir_fechas(archivoCsv):
         fechas.append(fechasDatetime[i]+dt.timedelta(days=dias[i],hours=horas[i]))
     return fechas
 
+# 01 Fechas
+#fechas=convertir_fechas(archivocsv)
+#print(fechas)
 
 # %%
 #01 NO2##########################################################################
 
-archivoAire = "calidad-aire.csv"
+archivocsv = "calidad-aire.csv"
 archivoEstaciones = "estaciones-ambientales.csv"
 
 """Recibe un archivo .csv, y devuelve la mediciones de NO2 aún como string"""
@@ -76,6 +79,14 @@ def procesarListasStrNO2 (lista):
             listaInt.append("NaN")
     return listaInt
 
-# 01 Fechas
-fechas=convertir_fechas(archivoAire)
-print(fechas)
+"""FUNCIÓN PRINCIPAL: recibe un archivo csv y devuelve las listas de las mediciones de NO2 por cada estación"""
+def crearListasNO2(archivocsv):            
+    NO2CeStr,NO2CoStr,NO2BoStr,NO2PaStr=crearListasStrNO2(archivocsv)
+    CeNO2=procesarListasStrNO2(NO2CeStr)
+    CoNO2=procesarListasStrNO2(NO2CoStr)
+    BoNO2=procesarListasStrNO2(NO2BoStr)
+    PaNO2=procesarListasStrNO2(NO2PaStr)
+    return CeNO2,CoNO2,BoNO2,PaNO2
+
+print(crearListasNO2(archivocsv))
+print(len(crearListasNO2(archivocsv)))
