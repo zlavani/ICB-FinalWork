@@ -56,3 +56,5 @@ archivoEstaciones = "estaciones-ambientales.csv"
 
 # 01 Fechas
 fechas = convertir_fechas(archivoAire)
+
+# 02
