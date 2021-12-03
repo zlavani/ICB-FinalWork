@@ -63,6 +63,19 @@ def crearListasStrNO2(archivoCsv):
             NO2PaStr.append(i[12])
     return NO2CeStr,NO2CoStr,NO2BoStr,NO2PaStr
 
+"""Recibe un lista de strings y devuelve una lista de enteros (y "NaN"s)"""
+def procesarListasStrNO2 (lista):
+    listaInt=[]
+    for i in lista:
+        try:
+            if i=="<0.05":
+                listaInt.append(0.025)
+            else:
+                listaInt.append(int(i))
+        except:
+            listaInt.append("NaN")
+    return listaInt
+
 # 01 Fechas
 fechas=convertir_fechas(archivoAire)
 print(fechas)
