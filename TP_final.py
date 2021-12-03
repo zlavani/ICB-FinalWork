@@ -272,3 +272,22 @@ def crearListaDeListas(listaLunes):
         listaDeListas.append([])
     return listaDeListas
 
+#FUNCIÓN PRINCIPAL########################################
+"""Dada una lista de fechas (ordenadas), separa los indices de las fechas en listas por cada
+semana completa (de un lunes 00:00:00hs al próximo lunes 00:00:00hs)"""
+def extraer_semanas(fechas):
+    primerLunes,ultimoLunes=buscarPrimeryUltimoLunes(fechas)
+    bolsaLunes=crearListaDeLunes(primerLunes,ultimoLunes)
+    bolsaListas=crearListaDeListas(bolsaLunes)
+    i=0
+    j=0
+    k=0
+    while fechas[i]<bolsaLunes[j]:
+        i+=1
+    while j<len(bolsaLunes) and k<len(bolsaListas):
+        while fechas[i]>=bolsaLunes[j] and fechas[i]<bolsaLunes[j+1]:
+            bolsaListas[k].append(i)
+            i+=1
+        j+=1
+        k+=1
+    return bolsaListas
