@@ -389,6 +389,30 @@ def obtener_promedio_anual(CeNO2, CoNO2, BoNO2, PaNO2):
     return mean_anual
 
 
+def crearListasDeRatios(promedio_anual, fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem, factor):
+    """
+    Para la emision promedio semanal, genera el ratio de emision semanal relativizado al promedio anual. 
+    Recibe la listas de prom anuales y semanales y ademas la lista de fechas inicio para poder 
+    relacionar una lista con la otra.
+    Devuelve un diccionario con los nombres de las estaciones como keys y como values la lista de los ratios
+    """
+    anios = list(range(int(dt.datetime.strftime(fechas[0], "%Y")), int(
+        dt.datetime.strftime(fechas[-1], "%Y"))+1))
+
+    CeRadios, CoRadios, BoRadios, PaRadios = [], [], [], []
+    for i in range(len(fechasInicio)):
+        for j in range(len(anios)):
+            if int(dt.datetime.strftime(fechasInicio[i], "%Y")) == anios[j]:
+                CeRadios.append((CeMeansem[i]/promedio_anual[j])*factor)
+                CoRadios.append((CoMeansem[i]/promedio_anual[j])*factor)
+                BoRadios.append((BoMeansem[i]/promedio_anual[j])*factor)
+                PaRadios.append((PaMeansem[i]/promedio_anual[j])*factor)
+    ratios = {'LA BOCA': BoRadios, 'CENTENARIO': CeRadios,
+              'CORDOBA': CoRadios, 'PALERMO': PaRadios}
+
+    return ratios
+
+
 #06 FOLIUM############################################################################
 
 # practica con folium
@@ -436,7 +460,6 @@ def obtener_promedio_anual(CeNO2, CoNO2, BoNO2, PaNO2):
 # ).add_to(mapa)
 # mapa.save("C:/Users/George/Downloads/mapa_test.html")
 
-
 # %% #? Corrida General
 archivocsv = "calidad-aire.csv"
 archivoEstaciones = "estaciones-ambientales.csv"
@@ -466,6 +489,11 @@ listaDeSemanas = extraer_semanas(fechas)
 fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem = obtener_promedio(
     fechas, listaDeSemanas, CeNO2, CoNO2, BoNO2, PaNO2)
 promedio_anual = obtener_promedio_anual(CeNO2, CoNO2, BoNO2, PaNO2)
+
+# 07 Mapas semanales
+ratios = crearListasDeRatios(
+    promedio_anual, fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem, 1000)
+
 
 print("Termine")
 
