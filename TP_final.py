@@ -3,6 +3,7 @@ import csv
 import datetime as dt
 import numpy as np
 import folium
+import matplotlib.pyplot as plt
 
 #? 01 FECHAS #############################################################################
 
@@ -494,6 +495,36 @@ def mapa_fecha(nombre_estacion, coordenadas, promx, promy, gas, ratios, fecha, t
             # m.save("figuras/mapa_" + str(fecha)+".html")
     return m
 
+#08 MATPLOTLIB#########################################################################
+
+def crearGraficoPlot(fechasInicio,CeMean,CoMean,BoMean,PaMean):
+    """plotea los promedios semanales (CeMean,CoMean,BoMean,PaMean), en función
+    del tiempo (fechas de inicio)"""
+    plt.plot(fechasInicio,CeMean,"g",label="Centenario")
+    plt.plot(fechasInicio,CoMean,"r",label="Córdoba")
+    plt.plot(fechasInicio,BoMean,"y",label="La Boca")
+    plt.plot(fechasInicio,PaMean,"b",label="Palermo")
+    plt.ylim(0,90)
+    plt.legend(loc="best")
+    plt.xlabel("Time (weeks)")
+    plt.ylabel("NO2 Mean")
+    #plt.savefig("Ploting.pdf")
+    return print("ok! Gráfico creados!")
+
+###########################################################################
+def crearGraficoScatter(fechasInicio,CeMean,CoMean,BoMean,PaMean):
+    """crea un gráfico de tipo scatter de los promedios semanales (CeMean,CoMean,BoMean,PaMean), en función
+    del tiempo (fechas de inicio)"""
+    plt.scatter(fechasInicio,CeMean,s=2,c="g",alpha=1,label="Centenario")
+    plt.scatter(fechasInicio,CoMean,s=2,c="r",alpha=1,label="Córdoba")
+    plt.scatter(fechasInicio,BoMean,s=2,c="y",alpha=1,label="La Boca")
+    plt.scatter(fechasInicio,PaMean,s=2,c="b",alpha=1,label="Palermo")
+    plt.ylim(0,90)
+    plt.legend(loc="best")
+    plt.xlabel("Time (weeks)")
+    plt.ylabel("NO2")
+    #plt.savefig("Ploting.pdf")
+    return print("ok! Gráfico creados!")
 
 #06 FOLIUM############################################################################
 
