@@ -1,8 +1,8 @@
 # %%
 import csv
 import datetime as dt
-import folium
 import numpy as np
+import folium
 
 #? 01 FECHAS #############################################################################
 
@@ -88,7 +88,7 @@ def procesarListasStrNO2(lista):
             else:
                 listaInt.append(int(i))
         except:
-            listaInt.append("NaN")
+            listaInt.append(np.nan)
     return listaInt
 
 
@@ -304,6 +304,8 @@ def calcularPromediosSemanales(listaDeSemanas, listaDeNO2):
                 listaPromedios.append(suma/denominador)
     return listaPromedios
 
+# FUNCIÓN PRINCIPAL
+
 
 def obtener_promedio(fechas, listaDeSemanas, a, b, c, d):
     start, end = buscarPrimeryUltimoLunes(fechas)
@@ -350,7 +352,43 @@ def lista_anios(fechas, prin, fin):
     return anios, lista_anios_completa
 
 
-# %%
+def promedioanual(CeNO2, CoNO2, BoNO2, PaNO2, anios):
+    """Genera un promedio de todos las emisiones del gas para los indices dados para cada anio"""
+    promanu = []
+    for anio in anios:
+        num = 0
+        den = 0
+        for i in range(anio[0], anio[1]):
+            if not np.isnan(CeNO2[i]):
+                num += CeNO2[i]
+                den += 1
+            if not np.isnan(CoNO2[i]):
+                num += CoNO2[i]
+                den += 1
+            if not np.isnan(BoNO2[i]):
+                num += BoNO2[i]
+                den += 1
+            if not np.isnan(PaNO2[i]):
+                num += PaNO2[i]
+                den += 1
+        promanu.append(num/den)
+    return promanu
+
+# FUNCIÓN PRINCIPAL
+
+
+def obtener_promedio_anual(CeNO2, CoNO2, BoNO2, PaNO2):
+    """
+    Para cada anio entre inicio y fin calcula el promedio de emision del NO2
+    y lo devuelve en formato lista
+    """
+    inicio = dt.datetime.strftime(fechas[0], "%Y")
+    fin = dt.datetime.strftime(fechas[-1], "%Y")
+    anios, indices_anios = lista_anios(fechas, inicio, fin)
+    mean_anual = promedioanual(CeNO2, CoNO2, BoNO2, PaNO2, indices_anios)
+    return mean_anual
+
+
 #06 FOLIUM############################################################################
 
 # practica con folium
@@ -424,9 +462,10 @@ quickSort(fechas, CeNO2, CoNO2, BoNO2, PaNO2)
 # 04 Semanas
 listaDeSemanas = extraer_semanas(fechas)
 
-# 06 Promedios
+# 06 Promedios Semanal y anual
 fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem = obtener_promedio(
     fechas, listaDeSemanas, CeNO2, CoNO2, BoNO2, PaNO2)
+promedio_anual = obtener_promedio_anual(CeNO2, CoNO2, BoNO2, PaNO2)
 
 print("Termine")
 
