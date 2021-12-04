@@ -413,6 +413,88 @@ def crearListasDeRatios(promedio_anual, fechasInicio, CeMeansem, CoMeansem, BoMe
     return ratios
 
 
+def cargo_datos_estaciones(ubicacion_arch):
+    """
+    A partir del archivo de las estaciones genera distintas listas de utilidad para los mapas
+    """
+    coordenadas = []
+    valoresx = []
+    valoresy = []
+    nombre_estacion = []
+    with open(ubicacion_arch, 'r', encoding="utf8") as archivo:
+        filas = csv.reader(archivo, delimiter=';')
+        next(filas)
+        for line in filas:
+            coordenadas.append(
+                [float(line[1].replace(',', '.')), float(line[0].replace(',', '.'))])
+            valoresx.append(float(line[0].replace(',', '.')))
+            valoresy.append(float(line[1].replace(',', '.')))
+            nombre_estacion.append(line[2])
+    promx = sum(valoresx) / len(valoresx)
+    promy = sum(valoresy) / len(valoresy)
+    return coordenadas, nombre_estacion, promx, promy
+
+
+def calculo_fecha_desde_semanas(delta):
+    """
+    A partir del dato de semanas en la funcion de mapa, calcula la fecha aproximada de la misma
+    Calcula a partir del '2009-10-04'
+    """
+    from datetime import datetime, timedelta
+    fecha = '2009-10-04'
+    fecha = datetime.strptime(fecha, "%Y-%m-%d")
+    delta = int(delta)
+    final = fecha + timedelta(weeks=delta)
+    return (final.date())
+
+# ? 07 Mapa Final
+
+
+def mapa_fecha(nombre_estacion, coordenadas, promx, promy, gas, ratios, fecha, todas=False):
+    """
+    Funcion que crea mapas para las estaciones.
+    Permite con el parametro todas, generar la totalidad de las fotos de mapas semana a semana
+    Ademas permite ingresar una determinada semana y generar un mapa para la misma
+    """
+    colores = ['red', 'blue', 'green', 'purple']
+
+    if todas == True:
+        fecha_final = len(fechasInicio)
+        fecha_inicial = 0
+    elif todas == False:
+        fecha_final = fecha+1
+        fecha_inicial = fecha
+
+    for j in range(fecha_inicial, fecha_final):
+        m = folium.Map(location=[promy, promx], zoom_start=12.5)
+        fecha = calculo_fecha_desde_semanas(j)
+        for i in range(len(coordenadas)):
+            if not np.isnan(ratios[nombre_estacion[i]][j]):
+                folium.Marker(coordenadas[i],
+                              # popup=f"<i>Estacion {nombre_estacion[i]}</i>",
+                              tooltip=f"Estacion {nombre_estacion[i]}",
+                              icon=folium.Icon(color=colores[i], icon="info-sign")).add_to(m)
+                folium.Circle(
+                    radius=ratios[nombre_estacion[i]][j],
+                    location=coordenadas[i],
+                    tooltip=f"Emision de {gas} en la semana del {fecha}",
+                    color=colores[i],
+                    fill=True,
+                ).add_to(m)
+            if ratios[nombre_estacion[i]][j] == 0:
+                folium.Marker(coordenadas[i],
+                              tooltip=f"Estacion {nombre_estacion[i]}",
+                              icon=folium.Icon(color='gray',
+                                               icon="glyphicon glyphicon-remove", angle=180)).add_to(m)
+                folium.CircleMarker(
+                    location=coordenadas[i],
+                    radius=5, popup="NaN",
+                    tooltip=f"No emision de {gas} en la semana del {fecha}",
+                    color="black", fill=True, fill_color="#3186cc").add_to(m)
+            # m.save("figuras/mapa_" + str(fecha)+".html")
+    return m
+
+
 #06 FOLIUM############################################################################
 
 # practica con folium
@@ -494,7 +576,13 @@ promedio_anual = obtener_promedio_anual(CeNO2, CoNO2, BoNO2, PaNO2)
 ratios = crearListasDeRatios(
     promedio_anual, fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem, 1000)
 
+# 07 Carga de estaciones
+coordenadas, nombre_estacion, promx, promy = cargo_datos_estaciones(
+    'estaciones-ambientales.csv')
+m = mapa_fecha(nombre_estacion, coordenadas, promx, promy,
+               'NO2', ratios, 157)  # probar 200, 400,157
 
-print("Termine")
+print("Termine, muestro el mapa:")
+m
 
 # %%
