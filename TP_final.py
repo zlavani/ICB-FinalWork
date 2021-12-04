@@ -319,50 +319,49 @@ def obtener_promedio(fechas, listaDeSemanas, a, b, c, d):
 #06 FOLIUM############################################################################
 
 ##practica con folium
-
-locCe=[-34.6066080998154,-58.4320717652753]
-locCo=[-34.5995643433432,-58.391552893462]
-locBo=[-34.6252584813295,-58.3663735070165]
-locPa=[-34.5834529467442,-58.4053598727298]
-meanLoc=[-34.60372096780807,-58.3988395096209]
-
-mapa=folium.Map(location=meanLoc,zoom_start=13)
-folium.CircleMarker(location=locCe,
-    radius=100,
-    popup="Centenario",
-    tooltip="Centenario",
-    color="red",
-    fill=True,
-    fill_color="#3186cc",
-).add_to(mapa)
-folium.CircleMarker(
-    location=locCo,
-    radius=100,
-    popup="Córdoba",
-    tooltip="Córdoba",
-    color="blue",
-    fill=True,
-    fill_color="#3186cc",
-).add_to(mapa)
-folium.CircleMarker(
-    location=locBo,
-    radius=100,
-    popup="La Boca",
-    tooltip="La Boca",
-    color="green",
-    fill=True,
-    fill_color="#3186cc",
-).add_to(mapa)
-folium.CircleMarker(
-    location=locPa,
-    radius=100,
-    popup="Palermo",
-    tooltip="Palermo",
-    color="yellow",
-    fill=True,
-    fill_color="#3186cc",
-).add_to(mapa)
-mapa.save("C:/Users/George/Downloads/mapa_test.html")
+#locCe=[-34.6066080998154,-58.4320717652753]
+#locCo=[-34.5995643433432,-58.391552893462]
+#locBo=[-34.6252584813295,-58.3663735070165]
+#locPa=[-34.5834529467442,-58.4053598727298]
+#meanLoc=[-34.60372096780807,-58.3988395096209]
+#
+#mapa=folium.Map(location=meanLoc,zoom_start=13)
+#folium.CircleMarker(location=locCe,
+#    radius=100,
+#    popup="Centenario",
+#    tooltip="Centenario",
+#    color="red",
+#    fill=True,
+#    fill_color="#3186cc",
+#).add_to(mapa)
+#folium.CircleMarker(
+#    location=locCo,
+#    radius=100,
+#    popup="Córdoba",
+#    tooltip="Córdoba",
+#    color="blue",
+#    fill=True,
+#    fill_color="#3186cc",
+#).add_to(mapa)
+#folium.CircleMarker(
+#    location=locBo,
+#    radius=100,
+#    popup="La Boca",
+#    tooltip="La Boca",
+#    color="green",
+#    fill=True,
+#    fill_color="#3186cc",
+#).add_to(mapa)
+#folium.CircleMarker(
+#    location=locPa,
+#    radius=100,
+#    popup="Palermo",
+#    tooltip="Palermo",
+#    color="yellow",
+#    fill=True,
+#    fill_color="#3186cc",
+#).add_to(mapa)
+#mapa.save("C:/Users/George/Downloads/mapa_test.html")
 
 
 # %%
