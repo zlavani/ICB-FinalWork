@@ -1,6 +1,7 @@
 # %%
 import csv
 import datetime as dt
+import numpy as np
 
 #? 01 FECHAS #############################################################################
 
@@ -282,6 +283,37 @@ def extraer_semanas(fechas):
     return bolsaListas
 
 
+#? 05 PROMEDIOS #############################################################################
+
+def calcularPromediosSemanales(listaDeSemanas, listaDeNO2):
+    listaPromedios = []
+    for semana in listaDeSemanas:
+        if len(semana) == 0:
+            listaPromedios.append(0)
+        else:
+            suma = 0
+            denominador = 0
+            for i in semana:
+                if not np.isnan(listaDeNO2[i]):
+                    suma += listaDeNO2[i]
+                    denominador += 1
+            if denominador == 0:
+                listaPromedios.append(0)
+            else:
+                listaPromedios.append(suma/denominador)
+    return listaPromedios
+
+
+def obtener_promedio(fechas, listaDeSemanas, a, b, c, d):
+    start, end = buscarPrimeryUltimoLunes(fechas)
+    fechasInicio = (crearListaDeLunes(start, end))[:-1]
+    aMean = calcularPromediosSemanales(listaDeSemanas, a)
+    bMean = calcularPromediosSemanales(listaDeSemanas, b)
+    cMean = calcularPromediosSemanales(listaDeSemanas, c)
+    dMean = calcularPromediosSemanales(listaDeSemanas, d)
+    return fechasInicio, aMean, bMean, cMean, dMean
+
+
 # %%
 archivocsv = "calidad-aire.csv"
 archivoEstaciones = "estaciones-ambientales.csv"
@@ -292,21 +324,24 @@ fechas = convertir_fechas(archivocsv)
 # 02 NO2
 CeNO2, CoNO2, BoNO2, PaNO2 = crearListasNO2(archivocsv)
 
-# 03 UPSORT o QUICKSORT
+# 03 UPSORT
 # lento, se recomienda guardar las lisas
 # upSort(fechas, CeNO2, CoNO2, BoNO2, PaNO2)
+# 03 bis
+# guardar_listas(fechas, CeNO2, CoNO2, BoNO2, PaNO2)
+# fechas, CeNO2, CoNO2, BoNO2, PaNO2 = leer_listas()
 
+# 03 QUICKSORT
 # mas rapido, no es necesario guardar
 quickSort(fechas, CeNO2, CoNO2, BoNO2, PaNO2)
 
-# 03 bis
-guardar_listas(fechas, CeNO2, CoNO2, BoNO2, PaNO2)
-fechas, CeNO2, CoNO2, BoNO2, PaNO2 = leer_listas()
 
 # 04 Semanas
 listaDeSemanas = extraer_semanas(fechas)
 
-# 06 Anual
+# 06 Promedios
+fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem = obtener_promedio(
+    fechas, listaDeSemanas, CeNO2, CoNO2, BoNO2, PaNO2)
 
 print("Termine")
 
