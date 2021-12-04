@@ -284,7 +284,7 @@ def extraer_semanas(fechas):
     return bolsaListas
 
 
-#? 05 PROMEDIOS #############################################################################
+#? 05 PROMEDIOS Semanales #############################################################################
 
 def calcularPromediosSemanales(listaDeSemanas, listaDeNO2):
     listaPromedios = []
@@ -314,27 +314,62 @@ def obtener_promedio(fechas, listaDeSemanas, a, b, c, d):
     dMean = calcularPromediosSemanales(listaDeSemanas, d)
     return fechasInicio, aMean, bMean, cMean, dMean
 
+#? 07 PROMEDIOS Anuales #############################################################################
 
-#%%
+
+def busca_anios(listaFechas, anio, inicio):
+    """Devuelve una lista de indices que corresponden con el anio ingresado
+        Arranca en inicio para no recorrer la lista entera"""
+    indices = []
+    i = inicio
+    while True:
+        if i == len(listaFechas):
+            return indices
+        elif dt.datetime.strftime(listaFechas[i], "%Y") != f"{anio}":
+            return indices
+        elif dt.datetime.strftime(listaFechas[i], "%Y") == f"{anio}":
+            indices.append(i)
+            i += 1
+
+
+def lista_anios(fechas, prin, fin):
+    """
+    Devuelve una lista con largo de los anios de prin a fin.
+    Para cada anio tiene una lista, que poseen los indices en donde comienza y termina cada anio lista fechas
+    """
+    anios = list(range(int(prin), int(fin)+1))
+    lista_anios_completa = []
+    arranque = 0
+    for anio in anios:
+        indices = busca_anios(fechas, anio, arranque)
+        if len(indices) > 0:
+            lista_anios_completa.append([indices[0], indices[-1]])
+            arranque = indices[-1]+1
+        else:
+            lista_anios_completa.append([0, 0])
+    return anios, lista_anios_completa
+
+
+# %%
 #06 FOLIUM############################################################################
 
-##practica con folium
-#locCe=[-34.6066080998154,-58.4320717652753]
-#locCo=[-34.5995643433432,-58.391552893462]
-#locBo=[-34.6252584813295,-58.3663735070165]
-#locPa=[-34.5834529467442,-58.4053598727298]
-#meanLoc=[-34.60372096780807,-58.3988395096209]
+# practica con folium
+# locCe=[-34.6066080998154,-58.4320717652753]
+# locCo=[-34.5995643433432,-58.391552893462]
+# locBo=[-34.6252584813295,-58.3663735070165]
+# locPa=[-34.5834529467442,-58.4053598727298]
+# meanLoc=[-34.60372096780807,-58.3988395096209]
 #
-#mapa=folium.Map(location=meanLoc,zoom_start=13)
-#folium.CircleMarker(location=locCe,
+# mapa=folium.Map(location=meanLoc,zoom_start=13)
+# folium.CircleMarker(location=locCe,
 #    radius=100,
 #    popup="Centenario",
 #    tooltip="Centenario",
 #    color="red",
 #    fill=True,
 #    fill_color="#3186cc",
-#).add_to(mapa)
-#folium.CircleMarker(
+# ).add_to(mapa)
+# folium.CircleMarker(
 #    location=locCo,
 #    radius=100,
 #    popup="Córdoba",
@@ -342,8 +377,8 @@ def obtener_promedio(fechas, listaDeSemanas, a, b, c, d):
 #    color="blue",
 #    fill=True,
 #    fill_color="#3186cc",
-#).add_to(mapa)
-#folium.CircleMarker(
+# ).add_to(mapa)
+# folium.CircleMarker(
 #    location=locBo,
 #    radius=100,
 #    popup="La Boca",
@@ -351,8 +386,8 @@ def obtener_promedio(fechas, listaDeSemanas, a, b, c, d):
 #    color="green",
 #    fill=True,
 #    fill_color="#3186cc",
-#).add_to(mapa)
-#folium.CircleMarker(
+# ).add_to(mapa)
+# folium.CircleMarker(
 #    location=locPa,
 #    radius=100,
 #    popup="Palermo",
@@ -360,11 +395,11 @@ def obtener_promedio(fechas, listaDeSemanas, a, b, c, d):
 #    color="yellow",
 #    fill=True,
 #    fill_color="#3186cc",
-#).add_to(mapa)
-#mapa.save("C:/Users/George/Downloads/mapa_test.html")
+# ).add_to(mapa)
+# mapa.save("C:/Users/George/Downloads/mapa_test.html")
 
 
-# %%
+# %% #? Corrida General
 archivocsv = "calidad-aire.csv"
 archivoEstaciones = "estaciones-ambientales.csv"
 
