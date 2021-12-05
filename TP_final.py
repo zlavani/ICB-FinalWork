@@ -513,6 +513,42 @@ def mapa_fecha(nombre_estacion, coordenadas, promx, promy, gas, ratios, fecha, t
             # m.save("figuras/mapa_" + str(fecha)+".html")
     return m
 
+# ? 07 Mapa Folium Version 2.0
+
+
+def mapa_longitudinal(coordenadas, nombre_estacion):
+    # import datetime as dt
+    from datetime import datetime, timedelta
+    from folium import plugins
+
+    ratios_heat = crearListasDeRatios(
+        promedio_anual, fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem, 0.8)
+
+    initial_data = coordenadas
+
+    move_data = np.random.normal(size=(4, 2)) * 0
+
+    data = [(initial_data + move_data * i).tolist()
+            for i in range(len(fechasInicio))]
+
+    # nombre_estacion = ['LA BOCA', 'CENTENARIO', 'CORDOBA', 'PALERMO']
+    # weight = [1, 0.5, 0.1]  # default value
+    for i in range(len(data)):
+        for e in range(len(data[i])):
+            data[i][e].append([ratios_heat[nombre_estacion[e]][i]])
+
+    dias = []
+    for e in fechasInicio:
+        dias.append(datetime.strftime(e, "%Y-%m-%d"))
+
+    m = folium.Map([promy, promx], tiles="CartoDB Dark_Matter", zoom_start=13)
+    hm = plugins.HeatMapWithTime(data, gradient={
+        0.0: 'blue', 0.2: 'lime', 0.4: 'yellow', 0.6: 'orange', 0.8: 'red'}, min_opacity=0.4, max_opacity=2, radius=50, index=dias)
+
+    hm.add_to(m)
+    return m
+
+
 # ?08  MATPLOTLIB #########################################################################
 
 
@@ -734,7 +770,7 @@ def crearGraficoScatter_totales(fechas, CeNO2_ceros, CoNO2_ceros,
 # mapa.save("C:/Users/George/Downloads/mapa_test.html")
 
 
-# %% #? Corrida General
+# %% ###################? Corrida General
 archivocsv = "calidad-aire.csv"
 archivoEstaciones = "estaciones-ambientales.csv"
 
@@ -774,7 +810,7 @@ coordenadas, nombre_estacion, promx, promy = cargo_datos_estaciones(
 print("Termine de procesar")
 
 
-# 08 Graficos
+# ? 08 Graficos
 # %% #todo Mapa Coordenadas
 m = mapa_fecha(nombre_estacion, coordenadas, promx, promy,
                'NO2', ratios, 300)  # probar 200, 400,157,'2020-05-18'
@@ -785,16 +821,6 @@ m
 crearGraficoPlot(fechasInicio, CeMeansem, CoMeansem,
                  BoMeansem, PaMeansem, suavizado=False)
 crearGraficoScatter(fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem)
-
-# %% # todo Grafico Scatter Pyexp
-
-# Emisiones totales
-# py_scatter_numpy(fechas,  CeNO2, CoNO2, BoNO2, PaNO2)  # Totales
-
-# Promedios Emisiones semanales
-py_scatter_numpy(fechasInicio,  CeMeansem, CoMeansem,
-                 BoMeansem, PaMeansem)  # Semanales
-
 
 # %% #todo Grafico de emisiones totales
 
@@ -810,3 +836,18 @@ quickSort(fechas, CeNO2_ceros, CoNO2_ceros, BoNO2_ceros, PaNO2_ceros)
 
 crearGraficoScatter_totales(fechas, CeNO2_ceros, CoNO2_ceros,
                             BoNO2_ceros, PaNO2_ceros)
+
+
+# %% # todo Grafico Scatter Pyexp
+
+# Emisiones totales
+# py_scatter_numpy(fechas,  CeNO2, CoNO2, BoNO2, PaNO2)  # Totales
+
+# Promedios Emisiones semanales
+py_scatter_numpy(fechasInicio,  CeMeansem, CoMeansem,
+                 BoMeansem, PaMeansem)  # Semanales
+
+
+# %% #todo Mapa Logintudinal
+m = mapa_longitudinal(coordenadas, nombre_estacion)
+m
