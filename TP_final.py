@@ -512,17 +512,46 @@ def mapa_fecha(nombre_estacion, coordenadas, promx, promy, gas, ratios, fecha, t
 #08 MATPLOTLIB#########################################################################
 
 
-def crearGraficoPlot(fechasInicio, CeMean, CoMean, BoMean, PaMean):
+def crearGraficoPlot(fechasInicio, CeMean, CoMean, BoMean, PaMean, suavizado=False):
     """plotea los promedios semanales (CeMean,CoMean,BoMean,PaMean), en función
     del tiempo (fechas de inicio)"""
-    plt.plot(fechasInicio, CeMean, "g", label="Centenario")
-    plt.plot(fechasInicio, CoMean, "r", label="Córdoba")
-    plt.plot(fechasInicio, BoMean, "y", label="La Boca")
-    plt.plot(fechasInicio, PaMean, "b", label="Palermo")
-    plt.ylim(0, 90)
+    fig, ax = plt.subplots(figsize=(12, 6))
+    plt.xticks(rotation=45)
+    from matplotlib.ticker import MaxNLocator
+    import matplotlib.dates as mdates
+    from scipy.signal import savgol_filter
+    ax.margins(x=0.02)
+    ax.set_title(f'Promedio Semanal de Emision de NO2',
+                 fontdict={'fontsize': 18, 'fontweight': 'bold'})
+    ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y %b'))
+    ax.xaxis.set_major_locator(MaxNLocator(nbins=30))
+
+    for tick in ax.xaxis.get_major_ticks():
+        tick.label.set_fontsize(7)
+        tick.label.set_fontsize('medium')
+
+    if suavizado == False:
+        plt.plot(fechasInicio, CeMean, "g", label="Centenario")
+        plt.plot(fechasInicio, CoMean, "r", label="Córdoba")
+        plt.plot(fechasInicio, BoMean, "b", label="La Boca")
+        plt.plot(fechasInicio, PaMean, "p", label="Palermo")
+    elif suavizado == True:
+        plt.plot(fechasInicio, savgol_filter(
+            CeMean, 51, 3), "green", label="Centenario")
+        plt.plot(fechasInicio, savgol_filter(
+            CoMean, 51, 3), "r", label="Córdoba")
+        plt.plot(fechasInicio, savgol_filter(
+            BoMean, 51, 3), "b", label="La Boca")
+        plt.plot(fechasInicio, savgol_filter(
+            PaMean, 51, 3), "y", label="Palermo")
+
+    plt.ylim(-1, 90)
     plt.legend(loc="best")
-    plt.xlabel("Time (weeks)")
-    plt.ylabel("NO2 Mean")
+    ax.set_xlabel('Time (weeks)', fontdict={
+                  'fontsize': 14, 'fontweight': 'bold'})
+    ax.set_ylabel("NO2 Mean",
+                  fontdict={'fontsize': 14, 'fontweight': 'bold'})
+
     # plt.savefig("Ploting.pdf")
     return print("ok! Gráfico creados!")
 
@@ -530,16 +559,30 @@ def crearGraficoPlot(fechasInicio, CeMean, CoMean, BoMean, PaMean):
 
 
 def crearGraficoScatter(fechasInicio, CeMean, CoMean, BoMean, PaMean):
-    """crea un gráfico de tipo scatter de los promedios semanales (CeMean,CoMean,BoMean,PaMean), en función
-    del tiempo (fechas de inicio)"""
+    fig, ax = plt.subplots(figsize=(12, 6))
+    plt.xticks(rotation=45)
+    # print(fechasInicio)
+    from matplotlib.ticker import MaxNLocator
+    import matplotlib.dates as mdates
+    ax.margins(x=0.02)
+    ax.set_title(f'Promedio Semanal de Emision de NO2',
+                 fontdict={'fontsize': 18, 'fontweight': 'bold'})
+    ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y %b'))
+    ax.xaxis.set_major_locator(MaxNLocator(nbins=30))
+    for tick in ax.xaxis.get_major_ticks():
+        tick.label.set_fontsize(7)
+        tick.label.set_fontsize('medium')
+    plt.ylim(-1, 90)
+    plt.legend(loc="best")
+    ax.set_xlabel('Time (weeks)', fontdict={
+                  'fontsize': 14, 'fontweight': 'bold'})
+    ax.set_ylabel("NO2 Mean",
+                  fontdict={'fontsize': 14, 'fontweight': 'bold'})
     plt.scatter(fechasInicio, CeMean, s=2, c="g", alpha=1, label="Centenario")
     plt.scatter(fechasInicio, CoMean, s=2, c="r", alpha=1, label="Córdoba")
-    plt.scatter(fechasInicio, BoMean, s=2, c="y", alpha=1, label="La Boca")
-    plt.scatter(fechasInicio, PaMean, s=2, c="b", alpha=1, label="Palermo")
-    plt.ylim(0, 90)
+    plt.scatter(fechasInicio, BoMean, s=2, c="b", alpha=1, label="La Boca")
+    plt.scatter(fechasInicio, PaMean, s=2, c="y", alpha=1, label="Palermo")
     plt.legend(loc="best")
-    plt.xlabel("Time (weeks)")
-    plt.ylabel("NO2")
     # plt.savefig("Ploting.pdf")
     return print("ok! Gráfico creados!")
 
@@ -628,10 +671,11 @@ ratios = crearListasDeRatios(
 # 07 Carga de estaciones
 coordenadas, nombre_estacion, promx, promy = cargo_datos_estaciones(
     'estaciones-ambientales.csv')
+# %%
 m = mapa_fecha(nombre_estacion, coordenadas, promx, promy,
                'NO2', ratios, 300)  # probar 200, 400,157,'2020-05-18'
 crearGraficoPlot(fechasInicio, CeMeansem, CoMeansem,
-                 BoMeansem, PaMeansem)
+                 BoMeansem, PaMeansem, suavizado=False)
 plt.show()
 crearGraficoScatter(fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem)
 plt.show()
