@@ -389,6 +389,8 @@ def obtener_promedio_anual(CeNO2, CoNO2, BoNO2, PaNO2):
     mean_anual = promedioanual(CeNO2, CoNO2, BoNO2, PaNO2, indices_anios)
     return mean_anual
 
+#? 07 Ratios de emision #############################################################################
+
 
 def crearListasDeRatios(promedio_anual, fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem, factor):
     """
@@ -412,6 +414,8 @@ def crearListasDeRatios(promedio_anual, fechasInicio, CeMeansem, CoMeansem, BoMe
               'CORDOBA': CoRadios, 'PALERMO': PaRadios}
 
     return ratios
+
+#? 07 Lectura de Arch Estaciones #############################################################################
 
 
 def cargo_datos_estaciones(ubicacion_arch):
@@ -459,7 +463,7 @@ def calculo_fecha_desde_semanas(delta):
         except ValueError:
             print('Format is YYYY-MM-DD')
 
-# ? 07 Mapa Final
+#? 07 Mapa Folium Final #############################################################################
 
 
 def mapa_fecha(nombre_estacion, coordenadas, promx, promy, gas, ratios, fecha, todas=False):
@@ -509,7 +513,7 @@ def mapa_fecha(nombre_estacion, coordenadas, promx, promy, gas, ratios, fecha, t
             # m.save("figuras/mapa_" + str(fecha)+".html")
     return m
 
-#08 MATPLOTLIB#########################################################################
+# ?08  MATPLOTLIB #########################################################################
 
 
 def crearGraficoPlot(fechasInicio, CeMean, CoMean, BoMean, PaMean, suavizado=False):
@@ -551,11 +555,12 @@ def crearGraficoPlot(fechasInicio, CeMean, CoMean, BoMean, PaMean, suavizado=Fal
                   'fontsize': 14, 'fontweight': 'bold'})
     ax.set_ylabel("NO2 Mean",
                   fontdict={'fontsize': 14, 'fontweight': 'bold'})
+    plt.show()
 
     # plt.savefig("Ploting.pdf")
     return print("ok! Gráfico creados!")
 
-###########################################################################
+#? ##########################################################################
 
 
 def crearGraficoScatter(fechasInicio, CeMean, CoMean, BoMean, PaMean):
@@ -584,7 +589,76 @@ def crearGraficoScatter(fechasInicio, CeMean, CoMean, BoMean, PaMean):
     plt.scatter(fechasInicio, PaMean, s=2, c="y", alpha=1, label="Palermo")
     plt.legend(loc="best")
     # plt.savefig("Ploting.pdf")
+    plt.show()
     return print("ok! Gráfico creados!")
+
+
+#? Grafico de Emision NO2 en Subplots #############################################################################
+
+def listToInt_ceros(lista):
+    listaInt = []
+    for i in lista:
+        try:
+            if i == "<0.05" or i == "< 0.05" or i == "<0.04":
+                listaInt.append(0.025)
+            elif i == "<0.5":
+                listaInt.append(0.05)
+            else:
+                listaInt.append(int(i))
+        except:
+            # listaInt.append("NaN")
+            listaInt.append(0)
+    return listaInt
+
+
+def crearListasgas_ceros(archivocsv):
+    centenarioNoInt, cordobaNoInt, bocaNoInt, palermoNoInt = crearListasStrNO2(
+        archivocsv)
+    centenarioNO2 = listToInt_ceros(centenarioNoInt)
+    cordobaNO2 = listToInt_ceros(cordobaNoInt)
+    bocaNO2 = listToInt_ceros(bocaNoInt)
+    palermoNO2 = listToInt_ceros(palermoNoInt)
+    return centenarioNO2, cordobaNO2, bocaNO2, palermoNO2
+
+
+def crearGraficoScatter_totales(fechas, CeNO2_ceros, CoNO2_ceros,
+                                BoNO2_ceros, PaNO2_ceros):
+    estacion = [CeNO2_ceros, CoNO2_ceros,
+                BoNO2_ceros, PaNO2_ceros]
+    nombre_estacion = ['CENTENARIO', 'CORDOBA', 'LA BOCA', 'PALERMO']
+    colores = ['g', 'r', 'b', 'y']
+    nrow = 4
+    ncol = 1
+    fig, axes = plt.subplots(nrow, ncol, sharex='col',
+                             sharey=True, figsize=(16, 15))
+    count = 0
+
+    for i in axes:
+        i.margins(x=0)
+        i.scatter(fechas, estacion[count], color=colores[count], s=1)
+        from matplotlib.ticker import MaxNLocator
+        plt.xticks(rotation=45)
+        i.set_ylabel("NO2 Mean",
+                     fontdict={'fontsize': 14, 'fontweight': 'bold'})
+        plt.ylim(-1, 200)
+        i.set_title(f'{nombre_estacion[count]}')
+        i.xaxis.set_major_locator(MaxNLocator(nbins=35))
+        for tick in i.xaxis.get_major_ticks():
+            tick.label.set_rotation(45)
+            tick.label.set_fontsize(7)
+            tick.label.set_fontsize('medium')
+        count += 1
+
+    plt.setp(axes[-1], xlabel='Fecha')
+    plt.setp
+    plt.xlabel("Fecha",
+               fontdict={'fontsize': 14, 'fontweight': 'bold'})
+    plt.suptitle(
+        "Emision de NO2 a lo largo de los años en las distintas estaciones")
+    plt.show()
+
+    return print("ok! Gráfico creados!")
+
 
 #06 FOLIUM############################################################################
 
@@ -671,16 +745,33 @@ ratios = crearListasDeRatios(
 # 07 Carga de estaciones
 coordenadas, nombre_estacion, promx, promy = cargo_datos_estaciones(
     'estaciones-ambientales.csv')
-# %%
+print("Termine de procesar")
+
+
+# 08 Graficos
+# %% #todo Mapa Coordenadas
 m = mapa_fecha(nombre_estacion, coordenadas, promx, promy,
                'NO2', ratios, 300)  # probar 200, 400,157,'2020-05-18'
-crearGraficoPlot(fechasInicio, CeMeansem, CoMeansem,
-                 BoMeansem, PaMeansem, suavizado=False)
-plt.show()
-crearGraficoScatter(fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem)
-plt.show()
-
-print("Termine, muestro el mapa:")
 m
 
-# %%
+# todo Grafico Plot y Scatter
+
+crearGraficoPlot(fechasInicio, CeMeansem, CoMeansem,
+                 BoMeansem, PaMeansem, suavizado=False)
+crearGraficoScatter(fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem)
+
+
+# %% #todo Grafico de emisiones totales
+
+archivoAire = "calidad-aire.csv"
+# 01 Fechas
+fechas = convertir_fechas(archivoAire)  # Mismas que antes
+# 02 NO2
+CeNO2_ceros, CoNO2_ceros, BoNO2_ceros, PaNO2_ceros = crearListasgas_ceros(
+    archivoAire)
+
+# 03 UPSORT
+quickSort(fechas, CeNO2_ceros, CoNO2_ceros, BoNO2_ceros, PaNO2_ceros)
+
+crearGraficoScatter_totales(fechas, CeNO2_ceros, CoNO2_ceros,
+                            BoNO2_ceros, PaNO2_ceros)
