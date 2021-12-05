@@ -722,11 +722,10 @@ def crearGraficoScatter_totales(fechas, CeNO2_ceros, CoNO2_ceros,
     return print("ok! Gráfico creados!")
 
 #09 SENSOR APAGADO#####################################################################
-#######################################################################################
-#######################################################################################
-#######################################################################################
 
 def posMayor(lista):
+    """Recibe una lista y devuleve la posición del número entero deuna lista de enteros.Función auxiliar
+    de elSensorMasApagado."""
     i=1
     mayor=0
     while i<len(lista):
@@ -737,6 +736,21 @@ def posMayor(lista):
             i+=1
     return mayor
 
+def elSensorMasApagado(CeNO2,CoNO2,BoNO2):
+    """recibe tres lista de mediciones de NO2, cuenta la cantidad medición en la que
+    el sensor estuvo apagado ("NaN"), devuelve un string indicando el nombre del
+    sensor que estuvo más tiempo apagado"""
+    competidores=["Centenario","Córdoba","La Boca"]
+    contadores=[0,0,0]
+    for i in range(len(CeNO2)):
+        if CeNO2[i]=="NaN":
+            contadores[0]+=1
+        if CoNO2[i]=="NaN":
+            contadores[1]+=1
+        if BoNO2[i]=="NaN":
+            contadores[2]+=1
+    j=posMayor(contadores)
+    return competidores[j]
 
 #06 FOLIUM############################################################################
 
