@@ -592,6 +592,32 @@ def crearGraficoScatter(fechasInicio, CeMean, CoMean, BoMean, PaMean):
     plt.show()
     return print("ok! Gráfico creados!")
 
+# ?08  Scatter Interactivo con Pyexpress ########################################################################
+
+
+def py_scatter_numpy(fechasInicio,  CeMeansem, CoMeansem, BoMeansem, PaMeansem):
+    import math
+    import numpy as np
+    fechas = fechasInicio + fechasInicio + fechasInicio + fechasInicio
+    emision = CeMeansem + CoMeansem + BoMeansem + PaMeansem
+    emision = [float(x) if isinstance(x, float) else 0.0 for x in emision]
+    emision = [0 if math.isnan(x) else x for x in emision]
+
+    estacion = ['CENTENARIO']*(len(CeMeansem)) + ['CORDOBA']*len(CoMeansem) + [
+        'LA BOCA']*(len(BoMeansem)) + ['PALERMO']*len(PaMeansem)
+
+    # print(emision)
+    Ar_data = np.array([fechas, emision, estacion]).T
+    fields = ['fechasInicio',  'Emision', 'Estacion']
+
+    import plotly.express as px
+
+    datafig = px.scatter(x=Ar_data[:, fields.index('fechasInicio')].tolist(),
+                         y=Ar_data[:, fields.index('Emision')].tolist(),
+                         color=Ar_data[:, fields.index('Estacion')].tolist(),
+                         size=Ar_data[:, fields.index('Emision')].tolist(), labels={'x': 'Fecha', 'y': 'Emision NO2', 'color': 'Estacion'})
+    datafig.show()
+
 
 #? Grafico de Emision NO2 en Subplots #############################################################################
 
@@ -759,6 +785,15 @@ m
 crearGraficoPlot(fechasInicio, CeMeansem, CoMeansem,
                  BoMeansem, PaMeansem, suavizado=False)
 crearGraficoScatter(fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem)
+
+# %% # todo Grafico Scatter Pyexp
+
+# Emisiones totales
+# py_scatter_numpy(fechas,  CeNO2, CoNO2, BoNO2, PaNO2)  # Totales
+
+# Promedios Emisiones semanales
+py_scatter_numpy(fechasInicio,  CeMeansem, CoMeansem,
+                 BoMeansem, PaMeansem)  # Semanales
 
 
 # %% #todo Grafico de emisiones totales
