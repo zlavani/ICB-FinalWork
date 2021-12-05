@@ -442,11 +442,22 @@ def calculo_fecha_desde_semanas(delta):
     Calcula a partir del '2009-10-04'
     """
     from datetime import datetime, timedelta
-    fecha = '2009-10-04'
-    fecha = datetime.strptime(fecha, "%Y-%m-%d")
-    delta = int(delta)
-    final = fecha + timedelta(weeks=delta)
-    return (final.date())
+    if isinstance(delta, int):
+        fecha = '2009-10-04'
+        fecha = datetime.strptime(fecha, "%Y-%m-%d")
+        delta = int(delta)
+        final = fecha + timedelta(weeks=delta)
+        return (final.date())
+    elif isinstance(delta, str):
+        try:
+            fecha = '2009-10-04'
+            d0 = dt.datetime.strptime(fecha, "%Y-%m-%d")
+            d1 = dt.datetime.strptime(delta, "%Y-%m-%d")
+            delta = d1 - d0
+            dif = (delta.days)//7
+            return dif
+        except ValueError:
+            print('Format is YYYY-MM-DD')
 
 # ? 07 Mapa Final
 
@@ -463,9 +474,12 @@ def mapa_fecha(nombre_estacion, coordenadas, promx, promy, gas, ratios, fecha, t
         fecha_final = len(fechasInicio)
         fecha_inicial = 0
     elif todas == False:
+        if isinstance(fecha, str):
+            fecha = calculo_fecha_desde_semanas(fecha)
         fecha_final = fecha+1
         fecha_inicial = fecha
 
+    # for j in range(len(fechasInicio)):
     for j in range(fecha_inicial, fecha_final):
         m = folium.Map(location=[promy, promx], zoom_start=12.5)
         fecha = calculo_fecha_desde_semanas(j)
@@ -497,33 +511,36 @@ def mapa_fecha(nombre_estacion, coordenadas, promx, promy, gas, ratios, fecha, t
 
 #08 MATPLOTLIB#########################################################################
 
-def crearGraficoPlot(fechasInicio,CeMean,CoMean,BoMean,PaMean):
+
+def crearGraficoPlot(fechasInicio, CeMean, CoMean, BoMean, PaMean):
     """plotea los promedios semanales (CeMean,CoMean,BoMean,PaMean), en función
     del tiempo (fechas de inicio)"""
-    plt.plot(fechasInicio,CeMean,"g",label="Centenario")
-    plt.plot(fechasInicio,CoMean,"r",label="Córdoba")
-    plt.plot(fechasInicio,BoMean,"y",label="La Boca")
-    plt.plot(fechasInicio,PaMean,"b",label="Palermo")
-    plt.ylim(0,90)
+    plt.plot(fechasInicio, CeMean, "g", label="Centenario")
+    plt.plot(fechasInicio, CoMean, "r", label="Córdoba")
+    plt.plot(fechasInicio, BoMean, "y", label="La Boca")
+    plt.plot(fechasInicio, PaMean, "b", label="Palermo")
+    plt.ylim(0, 90)
     plt.legend(loc="best")
     plt.xlabel("Time (weeks)")
     plt.ylabel("NO2 Mean")
-    #plt.savefig("Ploting.pdf")
+    # plt.savefig("Ploting.pdf")
     return print("ok! Gráfico creados!")
 
 ###########################################################################
-def crearGraficoScatter(fechasInicio,CeMean,CoMean,BoMean,PaMean):
+
+
+def crearGraficoScatter(fechasInicio, CeMean, CoMean, BoMean, PaMean):
     """crea un gráfico de tipo scatter de los promedios semanales (CeMean,CoMean,BoMean,PaMean), en función
     del tiempo (fechas de inicio)"""
-    plt.scatter(fechasInicio,CeMean,s=2,c="g",alpha=1,label="Centenario")
-    plt.scatter(fechasInicio,CoMean,s=2,c="r",alpha=1,label="Córdoba")
-    plt.scatter(fechasInicio,BoMean,s=2,c="y",alpha=1,label="La Boca")
-    plt.scatter(fechasInicio,PaMean,s=2,c="b",alpha=1,label="Palermo")
-    plt.ylim(0,90)
+    plt.scatter(fechasInicio, CeMean, s=2, c="g", alpha=1, label="Centenario")
+    plt.scatter(fechasInicio, CoMean, s=2, c="r", alpha=1, label="Córdoba")
+    plt.scatter(fechasInicio, BoMean, s=2, c="y", alpha=1, label="La Boca")
+    plt.scatter(fechasInicio, PaMean, s=2, c="b", alpha=1, label="Palermo")
+    plt.ylim(0, 90)
     plt.legend(loc="best")
     plt.xlabel("Time (weeks)")
     plt.ylabel("NO2")
-    #plt.savefig("Ploting.pdf")
+    # plt.savefig("Ploting.pdf")
     return print("ok! Gráfico creados!")
 
 #06 FOLIUM############################################################################
@@ -573,6 +590,7 @@ def crearGraficoScatter(fechasInicio,CeMean,CoMean,BoMean,PaMean):
 # ).add_to(mapa)
 # mapa.save("C:/Users/George/Downloads/mapa_test.html")
 
+
 # %% #? Corrida General
 archivocsv = "calidad-aire.csv"
 archivoEstaciones = "estaciones-ambientales.csv"
@@ -611,7 +629,12 @@ ratios = crearListasDeRatios(
 coordenadas, nombre_estacion, promx, promy = cargo_datos_estaciones(
     'estaciones-ambientales.csv')
 m = mapa_fecha(nombre_estacion, coordenadas, promx, promy,
-               'NO2', ratios, 157)  # probar 200, 400,157
+               'NO2', ratios, 300)  # probar 200, 400,157,'2020-05-18'
+crearGraficoPlot(fechasInicio, CeMeansem, CoMeansem,
+                 BoMeansem, PaMeansem)
+plt.show()
+crearGraficoScatter(fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem)
+plt.show()
 
 print("Termine, muestro el mapa:")
 m
