@@ -517,7 +517,9 @@ def mapa_fecha(nombre_estacion, coordenadas, promx, promy, gas, ratios, fecha, t
 
 
 def mapa_longitudinal(coordenadas, nombre_estacion):
-    # import datetime as dt
+    """
+    Funcion que crea mapas para las estaciones a lo largo del tiempo. 
+    """
     from datetime import datetime, timedelta
     from folium import plugins
 
@@ -554,7 +556,9 @@ def mapa_longitudinal(coordenadas, nombre_estacion):
 
 def crearGraficoPlot(fechasInicio, CeMean, CoMean, BoMean, PaMean, suavizado=False):
     """plotea los promedios semanales (CeMean,CoMean,BoMean,PaMean), en función
-    del tiempo (fechas de inicio)"""
+    del tiempo (fechas de inicio)
+    Con el parametro suavizado genera un ajuste para que no tenga forma de pico el grafico y sea mas suave los cambios mediante un ajuste
+    """
     fig, ax = plt.subplots(figsize=(12, 6))
     plt.xticks(rotation=45)
     from matplotlib.ticker import MaxNLocator
@@ -600,6 +604,9 @@ def crearGraficoPlot(fechasInicio, CeMean, CoMean, BoMean, PaMean, suavizado=Fal
 
 
 def crearGraficoScatter(fechasInicio, CeMean, CoMean, BoMean, PaMean):
+    """
+    Plotea de manera las emisiones pasadas, en función del tiempo.
+    """
     fig, ax = plt.subplots(figsize=(12, 6))
     plt.xticks(rotation=45)
     # print(fechasInicio)
@@ -632,6 +639,9 @@ def crearGraficoScatter(fechasInicio, CeMean, CoMean, BoMean, PaMean):
 
 
 def py_scatter_numpy(fechasInicio,  CeMeansem, CoMeansem, BoMeansem, PaMeansem):
+    """
+    Plotea de manera interactiva las emisiones pasadas, en función del tiempo.
+    """
     import math
     import numpy as np
     fechas = fechasInicio + fechasInicio + fechasInicio + fechasInicio
@@ -658,6 +668,7 @@ def py_scatter_numpy(fechasInicio,  CeMeansem, CoMeansem, BoMeansem, PaMeansem):
 #? Grafico de Emision NO2 en Subplots #############################################################################
 
 def listToInt_ceros(lista):
+    """Para la lista pasada transforma los valores a int o a ceros"""
     listaInt = []
     for i in lista:
         try:
@@ -674,6 +685,7 @@ def listToInt_ceros(lista):
 
 
 def crearListasgas_ceros(archivocsv):
+    """ Similar a crear lista de gas pero con nueva transformacion de las listas de las estaciones"""
     centenarioNoInt, cordobaNoInt, bocaNoInt, palermoNoInt = crearListasStrNO2(
         archivocsv)
     centenarioNO2 = listToInt_ceros(centenarioNoInt)
@@ -685,6 +697,9 @@ def crearListasgas_ceros(archivocsv):
 
 def crearGraficoScatter_totales(fechas, CeNO2_ceros, CoNO2_ceros,
                                 BoNO2_ceros, PaNO2_ceros):
+    """
+    Funcion que genera distintos subplots para cada estacion, graficando la emision de NO2 en funcion del tiempo.
+    """                                
     estacion = [CeNO2_ceros, CoNO2_ceros,
                 BoNO2_ceros, PaNO2_ceros]
     nombre_estacion = ['CENTENARIO', 'CORDOBA', 'LA BOCA', 'PALERMO']
@@ -723,34 +738,122 @@ def crearGraficoScatter_totales(fechas, CeNO2_ceros, CoNO2_ceros,
 
 #09 SENSOR APAGADO#####################################################################
 
+
 def posMayor(lista):
     """Recibe una lista y devuleve la posición del número entero deuna lista de enteros.Función auxiliar
     de elSensorMasApagado."""
-    i=1
-    mayor=0
-    while i<len(lista):
-        if lista[mayor]<lista[i]:
-            mayor=i
-            i+=1
+    i = 1
+    mayor = 0
+    while i < len(lista):
+        if lista[mayor] < lista[i]:
+            mayor = i
+            i += 1
         else:
-            i+=1
+            i += 1
     return mayor
 
-def elSensorMasApagado(CeNO2,CoNO2,BoNO2):
+
+def elSensorMasApagado(CeNO2, CoNO2, BoNO2):
     """recibe tres lista de mediciones de NO2, cuenta la cantidad medición en la que
     el sensor estuvo apagado ("NaN"), devuelve un string indicando el nombre del
     sensor que estuvo más tiempo apagado"""
-    competidores=["Centenario","Córdoba","La Boca"]
-    contadores=[0,0,0]
+    competidores = ["Centenario", "Córdoba", "La Boca"]
+    contadores = [0, 0, 0]
     for i in range(len(CeNO2)):
-        if CeNO2[i]=="NaN":
-            contadores[0]+=1
-        if CoNO2[i]=="NaN":
-            contadores[1]+=1
-        if BoNO2[i]=="NaN":
-            contadores[2]+=1
-    j=posMayor(contadores)
+        if CeNO2[i] == "NaN":
+            contadores[0] += 1
+        if CoNO2[i] == "NaN":
+            contadores[1] += 1
+        if BoNO2[i] == "NaN":
+            contadores[2] += 1
+    j = posMayor(contadores)
     return competidores[j]
+
+
+def minPos(lista):
+    """Antitesis de posMayor, recibe una lista y devuleve la posición del menor número entero de una lista de enteros.
+    Función auxiliar de elSensorMasApagado."""
+    posMin = 0
+    for i in range(len(lista)):
+        if lista[i] < lista[posMin]:
+            posMin = i
+    return posMin
+
+
+def upSortpeq(fechas, a, b, c):
+    """Ordenadora de listas"""
+    for i in range(len(fechas)):
+        posMin = i+minPos(fechas[i:])
+        fechas[i], fechas[posMin] = fechas[posMin], fechas[i]
+        a[i], a[posMin] = a[posMin], a[i]
+        b[i], b[posMin] = b[posMin], b[i]
+        c[i], c[posMin] = c[posMin], c[i]
+    return fechas, a, b, c
+
+
+def estadistica_gral(CeNO2, CoNO2, BoNO2, PaNO2):
+    """ Estadistica general de las listas totales calcula un a lista de emision y cuenta los dias de emision"""
+    competidores = ['LA BOCA', 'CENTENARIO', 'CORDOBA', 'PALERMO']
+
+    contadores = [0, 0, 0, 0]
+    prendido = [0, 0, 0, 0]
+    for i in range(len(CeNO2)):
+        if not np.isnan(CeNO2[i]):
+            contadores[1] += CeNO2[i]
+            prendido[1] += 1
+        if not np.isnan(CoNO2[i]):
+            contadores[2] += CoNO2[i]
+            prendido[2] += 1
+        if not np.isnan(BoNO2[i]):
+            contadores[0] += BoNO2[i]
+            prendido[0] += 1
+        if not np.isnan(PaNO2[i]):
+            contadores[3] += PaNO2[i]
+            prendido[3] += 1
+
+    emision = []
+    for i in range(len(contadores)):
+        if prendido[i] == 0:
+            emision.append(0)
+        else:
+            emision.append(contadores[i]/prendido[i])
+    return emision, competidores
+
+
+def mapa_toxico(CeNO2, CoNO2, BoNO2, PaNO2):
+    """Genera un mapa dependiendo de la toxicidad de cada estacion asigna distintos iconos y el radio es el promedio de emision"""
+    coordenadas, nombre_estacion, promx, promy = cargo_datos_estaciones(
+        'estaciones-ambientales.csv')
+    # colores = ['red', 'purple', 'blue', 'green']
+    colores = ['red', 'blue', 'green', 'purple']
+    zeros, competidores = estadistica_gral(CeNO2, CoNO2, BoNO2, PaNO2)
+    upSortpeq(zeros, competidores, coordenadas, colores)
+    print(competidores)
+    print(zeros)
+
+    iconos = ["fa-question-circle-o", "recycle",
+              "bomb", "glyphicon-fire"]
+    m = folium.Map(location=[promy, promx], zoom_start=12.5)
+    for j in range(len(zeros)):
+        if j == 3:
+            folium.Marker(coordenadas[j],
+                          # popup=f"<i>Estacion {nombre_estacion[i]}</i>",
+                          tooltip=f"Estacion {competidores[j]}",
+                          icon=folium.Icon(color=colores[j], icon=iconos[j])).add_to(m)
+        else:
+            folium.Marker(coordenadas[j],
+                          # popup=f"<i>Estacion {nombre_estacion[i]}</i>",
+                          tooltip=f"Estacion {competidores[j]}",
+                          icon=folium.Icon(color=colores[j], icon=iconos[j], prefix="fa")).add_to(m)
+        folium.Circle(
+            radius=zeros[j]*50,
+            location=coordenadas[j],
+            tooltip=f"Emision de NO2 promedio",
+            color=colores[j],
+            fill=True,
+        ).add_to(m)
+    return m
+
 
 #06 FOLIUM############################################################################
 
@@ -881,4 +984,9 @@ py_scatter_numpy(fechasInicio,  CeMeansem, CoMeansem,
 
 # %% #todo Mapa Logintudinal
 m = mapa_longitudinal(coordenadas, nombre_estacion)
+m
+
+#%% #todo Mapa de Toxicidad
+
+m = mapa_toxico(CeNO2, CoNO2, BoNO2, PaNO2)
 m
