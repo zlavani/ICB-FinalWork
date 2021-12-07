@@ -1,15 +1,13 @@
-# %%
 import csv
 import datetime as dt
 import numpy as np
 import folium
 import matplotlib.pyplot as plt
 
-#? 01 FECHAS #############################################################################
-
+# 01 FECHAS #############################################################################
 
 def crearListasCrudasDeFechasYHoras(archivoCsv):
-    """ A partir del archivo csv pasado genera dos listas a partir de la columna con las fechas 
+    """A partir del archivo csv pasado genera dos listas a partir de la columna con las fechas 
     y otra con las horas"""
     with open(archivoCsv, "rt") as archivo:
         filas = csv.reader(archivo)
@@ -21,7 +19,6 @@ def crearListasCrudasDeFechasYHoras(archivoCsv):
             horasInt.append(int(i[1]))
     return fechasStr, horasInt
 
-
 def pasarFechasAFormatoDatetime(lista):
     """
     Esta funcioon transforma la lista pasada con fechas a un formato Datetime
@@ -30,7 +27,6 @@ def pasarFechasAFormatoDatetime(lista):
     for i in lista:
         fechasDatetime.append(dt.datetime.strptime(i, "%d%b%Y"))
     return fechasDatetime
-
 
 def sacarDiasDeHorasMayoresA24(listaHorasInt):
     """
@@ -47,9 +43,6 @@ def sacarDiasDeHorasMayoresA24(listaHorasInt):
             dias.append(0)
     return horas, dias
 
-# FUNCIÓN PRINCIPAL
-
-
 def convertir_fechas(archivoCsv):
     """ FUNCIÓN PRINCIPAL: que lee el csv y a partir del mismo lo que hace es generar una lista de fechas"""
     fechasStr, horasInt = crearListasCrudasDeFechasYHoras(archivoCsv)
@@ -61,9 +54,7 @@ def convertir_fechas(archivoCsv):
                       dt.timedelta(days=dias[i], hours=horas[i]))
     return fechas
 
-
-#? 02 NO2  #############################################################################
-
+# 02 NO2 #############################################################################
 
 def crearListasStrNO2(archivoCsv):
     """Recibe un archivo .csv, y devuelve la mediciones de NO2 aún como string"""
@@ -78,7 +69,6 @@ def crearListasStrNO2(archivoCsv):
             NO2PaStr.append(i[12])
     return NO2CeStr, NO2CoStr, NO2BoStr, NO2PaStr
 
-
 def procesarListasStrNO2(lista):
     """Recibe un lista de strings y devuelve una lista de enteros (y "NaN"s)"""
     listaInt = []
@@ -92,8 +82,6 @@ def procesarListasStrNO2(lista):
             listaInt.append(np.nan)
     return listaInt
 
-
-# FUNCIÓN PRINCIPAL
 def crearListasNO2(archivocsv):
     """FUNCIÓN PRINCIPAL: recibe un archivo csv y devuelve las listas de las mediciones de NO2 por cada estación"""
     NO2CeStr, NO2CoStr, NO2BoStr, NO2PaStr = crearListasStrNO2(archivocsv)
@@ -103,39 +91,13 @@ def crearListasNO2(archivocsv):
     PaNO2 = procesarListasStrNO2(NO2PaStr)
     return CeNO2, CoNO2, BoNO2, PaNO2
 
-
-#? 03 UPSORT #############################################################################
-
-def minPos(lista):
-    """función auxiliar de upSort, busca y devuelve la posición del minimo de una lista que le dés"""
-    posMin = 0
-    for i in range(len(lista)):
-        if lista[i] < lista[posMin]:
-            posMin = i
-    return posMin
-
-
-def upSort(fechas, a, b, c, d):
-    """Ordena la lista fechas, y en paralelo tambien cambia las respectivas posiciones en las otras listas.
-    Basado en el algoritmo de ordenamiento upSort"""
-    for i in range(len(fechas)):
-        if i % 50 == 0:
-            print(i)
-        posMin = i+minPos(fechas[i:])
-        fechas[i], fechas[posMin] = fechas[posMin], fechas[i]
-        a[i], a[posMin] = a[posMin], a[i]
-        b[i], b[posMin] = b[posMin], b[i]
-        c[i], c[posMin] = c[posMin], c[i]
-        d[i], d[posMin] = d[posMin], d[i]
-    return fechas, a, b, c, d
-
-#? 03 QUICKSORT #############################################################################
-
+# 03 ORDENAMIENTO #############################################################################
 
 def moverMayoresYMenores(lista, a, b, c, d, inicio, fin):
-    """Acomoda los elementos de las listas a,b,c y d, en función del ordenamiento (creciente) de la lista 'lista'. 
-    El reordenamiento de los elementos se realiza según sean mayores o menores a
-    un pivote (como indica el algoritmode quickSort). Reordena, devuelve la posición donde se encuentra (y le corresponde) al pivote."""
+    """FUNCIÓN AUXILIAR: Acomoda los elementos de las listas a,b,c y d, en función del
+    ordenamiento (creciente) de la lista 'lista'. El reordenamiento de los elementos se realiza
+    según sean mayores o menores a un pivote (como indica el algoritmode quickSort).
+    Reordena, devuelve la posición donde se encuentra (y le corresponde) al pivote."""
     pivote = lista[inicio]
     punIz = inicio+1
     punDe = fin
@@ -157,7 +119,6 @@ def moverMayoresYMenores(lista, a, b, c, d, inicio, fin):
     d[inicio], d[punDe] = d[punDe], d[inicio]
     return punDe
 
-
 def quickSortAux(lista, a, b, c, d, inicio, fin):
     """función auxiliar de quickSort, recibe cinco listas y las posiciones (inici y fin)
     entre los cuales se encuentran los elemento que se desean ordenar."""
@@ -166,73 +127,17 @@ def quickSortAux(lista, a, b, c, d, inicio, fin):
         quickSortAux(lista, a, b, c, d, inicio, posPivote-1)
         quickSortAux(lista, a, b, c, d, posPivote+1, fin)
 
-
 def quickSort(lista, a, b, c, d):
     """Recibe sólo las cinco listas, y indica los parámetros necesarios para que función
     quickSortAux pueda funcionar correctamente"""
     quickSortAux(lista, a, b, c, d, 0, len(lista)-1)
     return print("Quicksort finalizado!")
 
-#? 03 Breakpoint  Guardar y Leer #############################################################################
-
-
-def guardar_listas(fechas, CeNO2, CoNO2, BoNO2, PaNO2):
-    with open("listas/fechas.txt", "w") as archivo:
-        for element in fechas:
-            archivo.write(element.strftime("%Y, %m, %d, %H, %M") + "\n")
-
-    with open("listas/CeNO2.txt", "w") as archivo:
-        for element in CeNO2:
-            archivo.write(str(element) + "\n")
-
-    with open("listas/CoNO2.txt", "w") as archivo:
-        for element in CoNO2:
-            archivo.write(str(element) + "\n")
-
-    with open("listas/BoNO2.txt", "w") as archivo:
-        for element in BoNO2:
-            archivo.write(str(element) + "\n")
-
-    with open("listas/PaNO2.txt", "w") as archivo:
-        for element in PaNO2:
-            archivo.write(str(element) + "\n")
-
-
-def leer_listas():
-    fechas = []
-    CeNO2 = []
-    CoNO2 = []
-    BoNO2 = []
-    PaNO2 = []
-    with open('listas/fechas.txt', 'r') as archivo:
-        for line in archivo:
-            linea = line[:-1]
-            fechas.append(dt.datetime.strptime(linea, "%Y, %m, %d, %H, %M"))
-    with open("listas/CeNO2.txt", "r") as archivo:
-        for line in archivo:
-            linea = line[:-1]
-            CeNO2.append(float(linea))
-    with open("listas/CoNO2.txt", "r") as archivo:
-        for line in archivo:
-            linea = line[:-1]
-            CoNO2.append(float(linea))
-    with open("listas/BoNO2.txt", "r") as archivo:
-        for line in archivo:
-            linea = line[:-1]
-            BoNO2.append(float(linea))
-    with open("listas/PaNO2.txt", "r") as archivo:
-        for line in archivo:
-            linea = line[:-1]
-            PaNO2.append(float(linea))
-    return fechas, CeNO2, CoNO2, BoNO2, PaNO2
-
-
-#? 04 SEMANAS #############################################################################
-
+# 04 SEMANAS #############################################################################
 
 def buscarPrimeryUltimoLunes(Fechas):
-    """recibe una lista de fechas (ordenadas) en formato datetime, busca y devuelve el primer y
-    último lunes en ese rango de fechas"""
+    """FUNCIÓN AUXILIAR: recibe una lista de fechas (ordenadas) en formato datetime, busca
+    y devuelve el primer y último lunes en ese rango de fechas"""
     i = 0
     j = len(Fechas)-1
     while dt.datetime.strftime(Fechas[i], "%A") != "Monday":
@@ -240,14 +145,12 @@ def buscarPrimeryUltimoLunes(Fechas):
     while dt.datetime.strftime(Fechas[j], "%A") != "Sunday":
         j -= 1
     primerLunes = Fechas[i].replace(hour=0, minute=0, second=0)
-    ultimoLunes = (Fechas[j]+dt.timedelta(days=1)
-                   ).replace(hour=0, minute=0, second=0)
+    ultimoLunes = (Fechas[j]+dt.timedelta(days=1)).replace(hour=0, minute=0, second=0)
     return primerLunes, ultimoLunes
 
-
 def crearListaDeLunes(primerLunes, ultimoLunes):
-    """recibe en formato datetime un lunes inicial, y un  lunes final, y crea una lista con todos los lunes
-    (en formato datetime) entre esos dos parámetros de entrada"""
+    """FUNCIÓN AUXILIAR: Recibe en formato datetime un lunes inicial, y un  lunes final,
+    y crea una lista con todos los lunes (en formato datetime) entre esos dos parámetros de entrada"""
     listaDeLunes = []
     i = primerLunes
     while i <= ultimoLunes:
@@ -255,25 +158,21 @@ def crearListaDeLunes(primerLunes, ultimoLunes):
         i += dt.timedelta(days=7)
     return listaDeLunes
 
-
 def crearListaDeListas(listaLunes):
-    """Sabiendo/recibiendo la lista de n cantidad de lunes, crea una lista n-1 cantidad de listas vacias."""
+    """FUNCIÓN AUXILIAR: Sabiendo/recibiendo la lista de n cantidad de lunes, crea una
+    lista n-1 cantidad de listas vacias."""
     listaDeListas = []
     for i in range(len(listaLunes)-1):
         listaDeListas.append([])
     return listaDeListas
 
-
-# FUNCIÓN PRINCIPAL
 def extraer_semanas(fechas):
-    """Dada una lista de fechas (ordenadas), separa los indices de las fechas en listas por cada
+    """FUNCIÓN AUXILIAR: Dada una lista de fechas (ordenadas), separa los indices de las fechas en listas por cada
     semana completa (de un lunes 00:00:00hs al próximo lunes 00:00:00hs)"""
     primerLunes, ultimoLunes = buscarPrimeryUltimoLunes(fechas)
     bolsaLunes = crearListaDeLunes(primerLunes, ultimoLunes)
     bolsaListas = crearListaDeListas(bolsaLunes)
-    i = 0
-    j = 0
-    k = 0
+    i,j,k=0,0,0
     while fechas[i] < bolsaLunes[j]:
         i += 1
     while j < len(bolsaLunes) and k < len(bolsaListas):
@@ -284,8 +183,7 @@ def extraer_semanas(fechas):
         k += 1
     return bolsaListas
 
-
-#? 05 PROMEDIOS Semanales #############################################################################
+# 05 PROMEDIOS SEMANALES #############################################################################
 
 def calcularPromediosSemanales(listaDeSemanas, listaDeNO2):
     listaPromedios = []
@@ -305,10 +203,8 @@ def calcularPromediosSemanales(listaDeSemanas, listaDeNO2):
                 listaPromedios.append(suma/denominador)
     return listaPromedios
 
-# FUNCIÓN PRINCIPAL
-
-
 def obtener_promedio(fechas, listaDeSemanas, a, b, c, d):
+    """FUNCIÓN PRINCIPAL:"""
     start, end = buscarPrimeryUltimoLunes(fechas)
     fechasInicio = (crearListaDeLunes(start, end))[:-1]
     aMean = calcularPromediosSemanales(listaDeSemanas, a)
@@ -317,7 +213,7 @@ def obtener_promedio(fechas, listaDeSemanas, a, b, c, d):
     dMean = calcularPromediosSemanales(listaDeSemanas, d)
     return fechasInicio, aMean, bMean, cMean, dMean
 
-#? 07 PROMEDIOS Anuales #############################################################################
+# 07 PROMEDIOS Anuales #############################################################################
 
 
 def busca_anios(listaFechas, anio, inicio):
@@ -375,22 +271,16 @@ def promedioanual(CeNO2, CoNO2, BoNO2, PaNO2, anios):
         promanu.append(num/den)
     return promanu
 
-# FUNCIÓN PRINCIPAL
-
-
 def obtener_promedio_anual(CeNO2, CoNO2, BoNO2, PaNO2):
-    """
-    Para cada anio entre inicio y fin calcula el promedio de emision del NO2
-    y lo devuelve en formato lista
-    """
+    """FUNCIÓN PRINCIPAL: Para cada anio entre inicio y fin calcula el promedio de emision del NO2
+    y lo devuelve en formato lista"""
     inicio = dt.datetime.strftime(fechas[0], "%Y")
     fin = dt.datetime.strftime(fechas[-1], "%Y")
     anios, indices_anios = lista_anios(fechas, inicio, fin)
     mean_anual = promedioanual(CeNO2, CoNO2, BoNO2, PaNO2, indices_anios)
     return mean_anual
 
-#? 07 Ratios de emision #############################################################################
-
+# 07 RATIOS DE EMISIÓN #############################################################################
 
 def crearListasDeRatios(promedio_anual, fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem, factor):
     """
@@ -556,9 +446,8 @@ def mapa_longitudinal(coordenadas, nombre_estacion):
 
 def crearGraficoPlot(fechasInicio, CeMean, CoMean, BoMean, PaMean, suavizado=False):
     """plotea los promedios semanales (CeMean,CoMean,BoMean,PaMean), en función
-    del tiempo (fechas de inicio)
-    Con el parametro suavizado genera un ajuste para que no tenga forma de pico el grafico y sea mas suave los cambios mediante un ajuste
-    """
+    del tiempo (fechas de inicio). Con el parametro suavizado genera un ajuste para
+    que no tenga forma de pico el grafico y sea mas suave los cambios mediante un ajuste. """
     fig, ax = plt.subplots(figsize=(12, 6))
     plt.xticks(rotation=45)
     from matplotlib.ticker import MaxNLocator
@@ -569,11 +458,9 @@ def crearGraficoPlot(fechasInicio, CeMean, CoMean, BoMean, PaMean, suavizado=Fal
                  fontdict={'fontsize': 18, 'fontweight': 'bold'})
     ax.xaxis.set_major_formatter(mdates.DateFormatter('%Y %b'))
     ax.xaxis.set_major_locator(MaxNLocator(nbins=30))
-
     for tick in ax.xaxis.get_major_ticks():
         tick.label.set_fontsize(7)
         tick.label.set_fontsize('medium')
-
     if suavizado == False:
         plt.plot(fechasInicio, CeMean, "g", label="Centenario")
         plt.plot(fechasInicio, CoMean, "r", label="Córdoba")
@@ -588,7 +475,6 @@ def crearGraficoPlot(fechasInicio, CeMean, CoMean, BoMean, PaMean, suavizado=Fal
             BoMean, 51, 3), "b", label="La Boca")
         plt.plot(fechasInicio, savgol_filter(
             PaMean, 51, 3), "y", label="Palermo")
-
     plt.ylim(-1, 90)
     plt.legend(loc="best")
     ax.set_xlabel('Time (weeks)', fontdict={
@@ -596,7 +482,6 @@ def crearGraficoPlot(fechasInicio, CeMean, CoMean, BoMean, PaMean, suavizado=Fal
     ax.set_ylabel("NO2 Mean",
                   fontdict={'fontsize': 14, 'fontweight': 'bold'})
     plt.show()
-
     # plt.savefig("Ploting.pdf")
     return print("ok! Gráfico creados!")
 
@@ -635,7 +520,7 @@ def crearGraficoScatter(fechasInicio, CeMean, CoMean, BoMean, PaMean):
     plt.show()
     return print("ok! Gráfico creados!")
 
-# ?08  Scatter Interactivo con Pyexpress ########################################################################
+# 08  Scatter Interactivo con Pyexpress ########################################################################
 
 
 def py_scatter_numpy(fechasInicio,  CeMeansem, CoMeansem, BoMeansem, PaMeansem):
@@ -665,7 +550,7 @@ def py_scatter_numpy(fechasInicio,  CeMeansem, CoMeansem, BoMeansem, PaMeansem):
     datafig.show()
 
 
-#? Grafico de Emision NO2 en Subplots #############################################################################
+# Grafico de Emision NO2 en Subplots #############################################################################
 
 def listToInt_ceros(lista):
     """Para la lista pasada transforma los valores a int o a ceros"""
@@ -695,19 +580,16 @@ def crearListasgas_ceros(archivocsv):
     return centenarioNO2, cordobaNO2, bocaNO2, palermoNO2
 
 
-def crearGraficoScatter_totales(fechas, CeNO2_ceros, CoNO2_ceros,
-                                BoNO2_ceros, PaNO2_ceros):
-    """
-    Funcion que genera distintos subplots para cada estacion, graficando la emision de NO2 en funcion del tiempo.
-    """                                
+def crearGraficoScatter_totales(fechas, CeNO2_ceros, CoNO2_ceros,BoNO2_ceros, PaNO2_ceros):
+    """Funcion que genera distintos subplots para cada estacion, graficando la emision de NO2
+    en funcion del tiempo."""                                
     estacion = [CeNO2_ceros, CoNO2_ceros,
                 BoNO2_ceros, PaNO2_ceros]
     nombre_estacion = ['CENTENARIO', 'CORDOBA', 'LA BOCA', 'PALERMO']
     colores = ['g', 'r', 'b', 'y']
     nrow = 4
     ncol = 1
-    fig, axes = plt.subplots(nrow, ncol, sharex='col',
-                             sharey=True, figsize=(16, 15))
+    fig, axes = plt.subplots(nrow, ncol, sharex='col', sharey=True, figsize=(16, 15))
     count = 0
 
     for i in axes:
@@ -752,7 +634,6 @@ def posMayor(lista):
             i += 1
     return mayor
 
-
 def elSensorMasApagado(CeNO2, CoNO2, BoNO2):
     """recibe tres lista de mediciones de NO2, cuenta la cantidad medición en la que
     el sensor estuvo apagado ("NaN"), devuelve un string indicando el nombre del
@@ -768,7 +649,6 @@ def elSensorMasApagado(CeNO2, CoNO2, BoNO2):
             contadores[2] += 1
     j = posMayor(contadores)
     return competidores[j]
-
 
 def minPos(lista):
     """Antitesis de posMayor, recibe una lista y devuleve la posición del menor número entero de una lista de enteros.
@@ -856,7 +736,6 @@ def mapa_toxico(CeNO2, CoNO2, BoNO2, PaNO2):
 
 
 #06 FOLIUM############################################################################
-
 
 # practica con folium
 # locCe=[-34.6066080998154,-58.4320717652753]
@@ -990,3 +869,78 @@ m
 
 m = mapa_toxico(CeNO2, CoNO2, BoNO2, PaNO2)
 m
+
+
+# BONUS TRACK #################################################################################
+###############################################################################################
+
+# UPSORT ######################################################################################
+
+def minPos(lista):
+    """FUNCIÓN AUXILIAR de upSort, busca y devuelve la posición del minimo de una lista que le dés"""
+    posMin = 0
+    for i in range(len(lista)):
+        if lista[i] < lista[posMin]:
+            posMin = i
+    return posMin
+
+def upSort(fechas, a, b, c, d):
+    """FUNCIÓN PRINCIPAL. Ordena la lista fechas, y en paralelo tambien cambia las respectivas
+    posiciones en las otras listas. basado en el algoritmo de ordenamiento upSort"""
+    for i in range(len(fechas)):
+        if i % 50 == 0:
+            print(i)
+        posMin = i+minPos(fechas[i:])
+        fechas[i], fechas[posMin] = fechas[posMin], fechas[i]
+        a[i], a[posMin] = a[posMin], a[i]
+        b[i], b[posMin] = b[posMin], b[i]
+        c[i], c[posMin] = c[posMin], c[i]
+        d[i], d[posMin] = d[posMin], d[i]
+    return fechas, a, b, c, d
+
+# Breakpoint Guardar y Leer #############################################################################
+
+def guardar_listas(fechas, CeNO2, CoNO2, BoNO2, PaNO2):
+    with open("listas/fechas.txt", "w") as archivo:
+        for element in fechas:
+            archivo.write(element.strftime("%Y, %m, %d, %H, %M") + "\n")
+    with open("listas/CeNO2.txt", "w") as archivo:
+        for element in CeNO2:
+            archivo.write(str(element) + "\n")
+    with open("listas/CoNO2.txt", "w") as archivo:
+        for element in CoNO2:
+            archivo.write(str(element) + "\n")
+    with open("listas/BoNO2.txt", "w") as archivo:
+        for element in BoNO2:
+            archivo.write(str(element) + "\n")
+    with open("listas/PaNO2.txt", "w") as archivo:
+        for element in PaNO2:
+            archivo.write(str(element) + "\n")
+
+def leer_listas():
+    fechas = []
+    CeNO2 = []
+    CoNO2 = []
+    BoNO2 = []
+    PaNO2 = []
+    with open('listas/fechas.txt', 'r') as archivo:
+        for line in archivo:
+            linea = line[:-1]
+            fechas.append(dt.datetime.strptime(linea, "%Y, %m, %d, %H, %M"))
+    with open("listas/CeNO2.txt", "r") as archivo:
+        for line in archivo:
+            linea = line[:-1]
+            CeNO2.append(float(linea))
+    with open("listas/CoNO2.txt", "r") as archivo:
+        for line in archivo:
+            linea = line[:-1]
+            CoNO2.append(float(linea))
+    with open("listas/BoNO2.txt", "r") as archivo:
+        for line in archivo:
+            linea = line[:-1]
+            BoNO2.append(float(linea))
+    with open("listas/PaNO2.txt", "r") as archivo:
+        for line in archivo:
+            linea = line[:-1]
+            PaNO2.append(float(linea))
+    return fechas, CeNO2, CoNO2, BoNO2, PaNO2
