@@ -21,7 +21,7 @@ def crearListasCrudasDeFechasYHoras(archivoCsv):
 
 def pasarFechasAFormatoDatetime(lista):
     """
-    Esta funcioon transforma la lista pasada con fechas a un formato Datetime
+    Esta función transforma la lista pasada con fechas a un formato Datetime
     """
     fechasDatetime = []
     for i in lista:
@@ -44,7 +44,7 @@ def sacarDiasDeHorasMayoresA24(listaHorasInt):
     return horas, dias
 
 def convertir_fechas(archivoCsv):
-    """ FUNCIÓN PRINCIPAL: que lee el csv y a partir del mismo lo que hace es generar una lista de fechas"""
+    """FUNCIÓN PRINCIPAL: que lee el csv y a partir del mismo lo que hace es generar una lista de fechas"""
     fechasStr, horasInt = crearListasCrudasDeFechasYHoras(archivoCsv)
     fechasDatetime = pasarFechasAFormatoDatetime(fechasStr)
     horas, dias = sacarDiasDeHorasMayoresA24(horasInt)
@@ -186,6 +186,7 @@ def extraer_semanas(fechas):
 # 05 PROMEDIOS SEMANALES #############################################################################
 
 def calcularPromediosSemanales(listaDeSemanas, listaDeNO2):
+    """"""
     listaPromedios = []
     for semana in listaDeSemanas:
         if len(semana) == 0:
@@ -194,7 +195,7 @@ def calcularPromediosSemanales(listaDeSemanas, listaDeNO2):
             suma = 0
             denominador = 0
             for i in semana:
-                if not np.isnan(listaDeNO2[i]):
+                if not np.isnan(listaDeNO2[i]):         #if listaDeNO2[i]!="NaN":
                     suma += listaDeNO2[i]
                     denominador += 1
             if denominador == 0:
@@ -217,7 +218,7 @@ def obtener_promedio(fechas, listaDeSemanas, a, b, c, d):
 
 
 def busca_anios(listaFechas, anio, inicio):
-    """Devuelve una lista de indices que corresponden con el anio ingresado
+    """FUNCIÓN AUXILIAR: Devuelve una lista de indices que corresponden con el anio ingresado
         Arranca en inicio para no recorrer la lista entera"""
     indices = []
     i = inicio
@@ -271,7 +272,7 @@ def promedioanual(CeNO2, CoNO2, BoNO2, PaNO2, anios):
         promanu.append(num/den)
     return promanu
 
-def obtener_promedio_anual(CeNO2, CoNO2, BoNO2, PaNO2):
+def obtener_promedio_anual(fechas,CeNO2, CoNO2, BoNO2, PaNO2):
     """FUNCIÓN PRINCIPAL: Para cada anio entre inicio y fin calcula el promedio de emision del NO2
     y lo devuelve en formato lista"""
     inicio = dt.datetime.strftime(fechas[0], "%Y")
@@ -659,7 +660,6 @@ def minPos(lista):
             posMin = i
     return posMin
 
-
 def upSortpeq(fechas, a, b, c):
     """Ordenadora de listas"""
     for i in range(len(fechas)):
@@ -669,7 +669,6 @@ def upSortpeq(fechas, a, b, c):
         b[i], b[posMin] = b[posMin], b[i]
         c[i], c[posMin] = c[posMin], c[i]
     return fechas, a, b, c
-
 
 def estadistica_gral(CeNO2, CoNO2, BoNO2, PaNO2):
     """ Estadistica general de las listas totales calcula un a lista de emision y cuenta los dias de emision"""
@@ -702,8 +701,7 @@ def estadistica_gral(CeNO2, CoNO2, BoNO2, PaNO2):
 
 def mapa_toxico(CeNO2, CoNO2, BoNO2, PaNO2):
     """Genera un mapa dependiendo de la toxicidad de cada estacion asigna distintos iconos y el radio es el promedio de emision"""
-    coordenadas, nombre_estacion, promx, promy = cargo_datos_estaciones(
-        'estaciones-ambientales.csv')
+    coordenadas, nombre_estacion, promx, promy = cargo_datos_estaciones('estaciones-ambientales.csv')
     # colores = ['red', 'purple', 'blue', 'green']
     colores = ['red', 'blue', 'green', 'purple']
     zeros, competidores = estadistica_gral(CeNO2, CoNO2, BoNO2, PaNO2)
