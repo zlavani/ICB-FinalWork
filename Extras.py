@@ -92,6 +92,7 @@ from folium import plugins  # Distintos graficos de Folium
 import datetime as dt
 from datetime import datetime, timedelta
 import plotly.express as px  # graficos desde otra libreria
+import math  # usada para detectar nans
 
 
 # 07 Mapa Folium A lo largo del tiempo
@@ -132,7 +133,7 @@ def mapa_longitudinal(fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem):
 
 
 # 08  Scatter Interactivo con Pyexpress 
-def py_scatter_numpy(fechasInicio,  CeMeansem, CoMeansem, BoMeansem, PaMeansem):
+def crearGraficoScatter_pyexpress(fechasInicio,  CeMeansem, CoMeansem, BoMeansem, PaMeansem):
     """
     Plotea de manera interactiva las emisiones pasadas, en función del tiempo.
     """
