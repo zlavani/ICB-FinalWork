@@ -2,18 +2,8 @@
 
 # Funciones Adicionales y extras del TP_final
 
-
-# UPSORT 
-
-# UPSORT: Metodo mas intuitivo algoritmicamente pero lento, se recomienda guardar las listas una vez ordenadas
-# upSort(fechas, CeNO2, CoNO2, BoNO2, PaNO2) #metodo de ordenamiento #linea de corrida
-
-# Guardado y lectura de las listas
-# guardar_listas(fechas, CeNO2, CoNO2, BoNO2, PaNO2)  # Guardado de las listas
-# fechas, CeNO2, CoNO2, BoNO2, PaNO2 = leer_listas() # Lectura de las listas
-
-
-
+# UPSORT: Metodo mas intuitivo algoritmicamente pero lento, se recomienda guardar las listas una vez
+# ordenadas con upSort(fechas, CeNO2, CoNO2, BoNO2, PaNO2)
 def minPos(lista):
     """FUNCIÓN AUXILIAR de upSort, busca y devuelve la posición del minimo de una lista que le dés"""
     posMin = 0
@@ -21,7 +11,6 @@ def minPos(lista):
         if lista[i] < lista[posMin]:
             posMin = i
     return posMin
-
 
 def upSort(fechas, a, b, c, d):
     """FUNCIÓN PRINCIPAL. Ordena la lista fechas, y en paralelo tambien cambia las respectivas
@@ -37,8 +26,10 @@ def upSort(fechas, a, b, c, d):
         d[i], d[posMin] = d[posMin], d[i]
     return fechas, a, b, c, d
 
-# Breakpoint Guardar y Leer 
-
+# Breakpoint Guardar y Leer listas. UpSort demora mucho, con lo que se pueden guardar las lists ya ordenadas
+# con upSort, con esta función.
+# guardar_listas(fechas, CeNO2, CoNO2, BoNO2, PaNO2)  # Guardado de las listas
+# fechas, CeNO2, CoNO2, BoNO2, PaNO2 = leer_listas() # Lectura de las listas
 def guardar_listas(fechas, CeNO2, CoNO2, BoNO2, PaNO2):
     with open("listas/fechas.txt", "w") as archivo:
         for element in fechas:
@@ -171,16 +162,16 @@ def estadistica_gral(CeNO2, CoNO2, BoNO2, PaNO2):
     contadores = [0, 0, 0, 0]
     prendido = [0, 0, 0, 0]
     for i in range(len(CeNO2)):
-        if not np.isnan(CeNO2[i]):
+        if CeNO2[i]!="NaN":
             contadores[1] += CeNO2[i]
             prendido[1] += 1
-        if not np.isnan(CoNO2[i]):
+        if CoNO2[i]!="NaN":
             contadores[2] += CoNO2[i]
             prendido[2] += 1
-        if not np.isnan(BoNO2[i]):
+        if BoNO2[i]!="NaN":
             contadores[0] += BoNO2[i]
             prendido[0] += 1
-        if not np.isnan(PaNO2[i]):
+        if PaNO2[i]!="NaN":
             contadores[3] += PaNO2[i]
             prendido[3] += 1
 
