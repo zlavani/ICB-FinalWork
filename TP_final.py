@@ -3,17 +3,15 @@ import csv
 import datetime as dt
 import numpy as np  # usada para detectar nans
 from datetime import datetime, timedelta
-import math  # usada para detectar nans
 
 # Graficos:
 import folium  # Libreria para mapas
 from folium import plugins  # Distintos graficos de Folium
 import matplotlib.pyplot as plt  # Libreria para graficos
+from matplotlib import ticker
 from matplotlib.ticker import MaxNLocator  # Permite arreglar ejes
 import matplotlib.dates as mdates  # Transforma fechas en graficos
 from scipy.signal import savgol_filter  # Permite hacer ajuste a graficos
-import plotly.express as px  # graficos desde otra libreria
-from matplotlib import ticker
 
 # 01 FECHAS #############################################################################
 
@@ -389,7 +387,7 @@ def calculo_fecha_desde_semanas(delta):
 
 # FUNCIÓN PRINCIPAL - crear mapas
 
-def crearMapasSemanales(ratios, fecha, todas=False):
+def crearMapasSemanales(fecha, ubicacion_guardado, todas=False):
     """
     Funcion que crea mapas para las estaciones.
     Permite con el parametro todas, generar la totalidad de las fotos de mapas semana a semana
@@ -397,6 +395,8 @@ def crearMapasSemanales(ratios, fecha, todas=False):
     """
     coordenadas, nombre_estacion, promx, promy = cargo_datos_estaciones(
         'estaciones-ambientales.csv')  # Lectura del archivo estaciones para generar listas
+    ratios = crearListasDeRatios(
+        fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem, 1000)  #Creamos los ratios para el mapa semanal
     colores = ['red', 'blue', 'green', 'purple']
     if todas == True:  # Decision de si recorremos todas las semanas o una en particular
         fecha_final = len(fechasInicio)
@@ -431,7 +431,7 @@ def crearMapasSemanales(ratios, fecha, todas=False):
                     radius=5, popup="NaN",
                     tooltip=f"No emision de NO2 en la semana del {fecha}",
                     color="black", fill=True, fill_color="#3186cc").add_to(m)
-            # m.save("figuras/mapa_" + str(fecha)+".html")    # El usuario debe elegir la ruta
+            m.save(f"{ubicacion_guardado}/mapa_" + str(fecha)+".html")    # El usuario debe elegir la ruta
     return m
 
 
@@ -565,7 +565,9 @@ def crearGraficoScatter_totales(archivocsv):
     plt.xlabel("Fecha",
                fontdict={'fontsize': 14, 'fontweight': 'bold'})
     plt.suptitle(
-        "Emision de NO2 a lo largo de los años en las distintas estaciones")
+        "Emision de NO2 a lo largo de los años en las distintas estaciones", fontsize=20, fontweight='bold')
+
+
     plt.show()
 
 #09 SENSOR APAGADO#####################################################################
@@ -626,80 +628,75 @@ fechas, CeNO2, CoNO2, BoNO2, PaNO2, fechasInicio, CeMeansem, CoMeansem, BoMeanse
 print("Listas y parámetros generados!")
 
 
-ratios = crearListasDeRatios(
-    fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem, 1000)  # 07 Mapas semanales
-
-
 # GRAFICOS ####################################################################################################
 
 
-# %% Mapas semanales
-# Crea los mapas semanales en su totalidad (todas=True) o para una dada fecha que le especifiquemos (todas=false).
-crearMapasSemanales(ratios, "2019-03-15", todas=False)
-# El formato de la fecha debe ser "YYYY-MM-DD"
+# %% MAPAS SEMANALES
+# Crea los mapas semanales en su totalidad (todas=True) o para una dada fecha que le especifiquemos (todas=false). Crear una carpeta y pasar el nombre como parametro
+crearMapasSemanales("2020-03-15",'graficos', todas=False)
+# El formato de la fecha debe ser "YYYY-MM-DD" 
 
 
-# %% Grafico Plot y Scatter
+# %% GRAFICO PLOT Y SCATTER DE EMISION
 crearGraficoPlot(fechasInicio, CeMeansem, CoMeansem,
                  BoMeansem, PaMeansem, suavizado=False)
 crearGraficoScatter(fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem)
 
 
 # %% 09 EL SENSOR MÁS APAGADO
-print("El sensor más apagado fue el de Palermos, el segundo el de",
+print("El sensor más apagado fue el de Palermo, el segundo el de:",
       elSensorMasApagado(CeNO2, CoNO2, BoNO2))
 crearGraficoScatter_totales(archivocsv)
 
 
+# %% EXTRAS #############################################################################################
+
+# EXTRA Mapa Folium A lo largo del tiempo
+def mapas_semanales_evolucion(fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem):
+    """
+    Funcion que crea mapas para las estaciones a lo largo del tiempo.
+    """
+    # Lectura del archivo estaciones para generar listas
+    coordenadas, nombre_estacion, promx, promy = cargo_datos_estaciones(
+        'estaciones-ambientales.csv')
+
+    # Se crean los ratios
+    ratios_heat = crearListasDeRatios(
+        fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem, 0.8)
+
+    # Se crean las coordenadas iniciales
+    initial_data = coordenadas
+
+    # Se crean los datos para todas las semanas
+    move_data = np.random.normal(size=(4, 2)) * 0
+    data = [(initial_data + move_data * i).tolist()
+            for i in range(len(fechasInicio))]
+
+    # Se agregan los datos de los ratios creados
+    for i in range(len(data)):
+        for e in range(len(data[i])):
+            data[i][e].append([ratios_heat[nombre_estacion[e]][i]])
+    dias = []
+
+    for e in fechasInicio:  # Creamos los labels
+        dias.append(datetime.strftime(e, "%Y-%m-%d"))
+    # Se grafica
+    m = folium.Map([promy, promx], tiles="CartoDB Dark_Matter", zoom_start=13)
+    hm = plugins.HeatMapWithTime(data, gradient={
+        0.0: 'blue', 0.2: 'lime', 0.4: 'yellow', 0.6: 'orange', 0.8: 'red'}, min_opacity=0.4, max_opacity=2, radius=50, index=dias)
+    hm.add_to(m)
+    return m
+
+
+# Grafico Scatter Pyexp: Promedios Emisiones semanales
+from Extras import mapa_promedios_totales_estacion, crearGraficoScatter_pyexpress
+crearGraficoScatter_pyexpress(fechasInicio,  CeMeansem, CoMeansem, BoMeansem, PaMeansem)  # Semanales
+
+# Interactive-Movie: Evolucion de las emisiones semanales de NO2 a lo largo del tiempo.
+# mapas_semanales_evolucion(fechasInicio,  CeMeansem, CoMeansem, BoMeansem, PaMeansem)
+
+# Mapa de Promedios totales de emision de NO2 para cada estacion, en el rango de los anios estudiados
+# mapa_promedios_totales_estacion(CeNO2, CoNO2, BoNO2, PaNO2)
+
+
 # %%
-# EXTRAS #############################################################################################
-
-
-# # EXTRA Mapa Folium A lo largo del tiempo
-
-# def mapa_longitudinal(fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem):
-#     """
-#     Funcion que crea mapas para las estaciones a lo largo del tiempo.
-#     """
-#     # Lectura del archivo estaciones para generar listas
-#     coordenadas, nombre_estacion, promx, promy = cargo_datos_estaciones(
-#         'estaciones-ambientales.csv')
-
-#     # Se crean los ratios
-#     ratios_heat = crearListasDeRatios(
-#         fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem, 0.8)
-
-#     # Se crean las coordenadas iniciales
-#     initial_data = coordenadas
-
-#     # Se crean los datos para todas las semanas
-#     move_data = np.random.normal(size=(4, 2)) * 0
-#     data = [(initial_data + move_data * i).tolist()
-#             for i in range(len(fechasInicio))]
-
-#     # Se agregan los datos de los ratios creados
-#     for i in range(len(data)):
-#         for e in range(len(data[i])):
-#             data[i][e].append([ratios_heat[nombre_estacion[e]][i]])
-#     dias = []
-
-#     for e in fechasInicio:  # Creamos los labels
-#         dias.append(datetime.strftime(e, "%Y-%m-%d"))
-#     # Se grafica
-#     m = folium.Map([promy, promx], tiles="CartoDB Dark_Matter", zoom_start=13)
-#     hm = plugins.HeatMapWithTime(data, gradient={
-#         0.0: 'blue', 0.2: 'lime', 0.4: 'yellow', 0.6: 'orange', 0.8: 'red'}, min_opacity=0.4, max_opacity=2, radius=50, index=dias)
-#     hm.add_to(m)
-#     return m
-
-# from Extras import mapa_toxico, crearGraficoScatter_pyexpress
-
-# # Grafico Scatter Pyexp: Promedios Emisiones semanales
-# crearGraficoScatter_pyexpress(
-#     fechasInicio,  CeMeansem, CoMeansem, BoMeansem, PaMeansem)  # Semanales
-
-# # Mapa Logintudinal
-# mapa_longitudinal(fechasInicio,  CeMeansem, CoMeansem, BoMeansem, PaMeansem)
-
-# # Mapa de Toxicidad
-# mapa_toxico(CeNO2, CoNO2, BoNO2, PaNO2)
