@@ -244,8 +244,7 @@ def busca_anios(listaFechas, anio, inicio):
         Arranca en inicio para no recorrer la lista entera"""
     indices = []
     i = inicio
-    # Recorremos la listaFechas buscando coincidencias con nuestro anio para guardar los indices
-    while True:
+    while True:         # Recorremos la listaFechas buscando coincidencias con nuestro anio para guardar los indices
         if i == len(listaFechas):
             return indices
         elif dt.datetime.strftime(listaFechas[i], "%Y") != f"{anio}":
@@ -260,8 +259,7 @@ def lista_anios(fechas, prin, fin):
     FUNCIÓN AUXILIAR: Devuelve una lista con largo de los anios de prin a fin.
     Para cada anio tiene una lista, que poseen los indices en donde comienza y termina cada anio lista fechas
     """
-    # Generamos una lista de anios y luego guardamos las posiciones (inicial y final) de los mismos en lista_anios_completa
-    anios = list(range(int(prin), int(fin)+1))
+    anios = list(range(int(prin), int(fin)+1))      # Generamos una lista de anios y luego guardamos las posiciones (inicial y final) de los mismos en lista_anios_completa
     lista_anios_completa = []
     arranque = 0
     for anio in anios:
@@ -274,12 +272,10 @@ def lista_anios(fechas, prin, fin):
     return anios, lista_anios_completa
 
 
-def promedioanual(CeNO2, CoNO2, BoNO2, PaNO2, anios):
-    """
-    FUNCIÓN AUXILIAR: Genera un promedio de todos las emisiones del gas para los indices dados para cada anio"""
-    promanu = []
-    # Para cada anio calcula un promedio de todas las estaciones
-    for anio in anios:
+def crearListasPromediosAnuales(CeNO2, CoNO2, BoNO2, PaNO2, anios):
+    """FUNCIÓN AUXILIAR: Genera un promedio de todos las emisiones del gas para los indices dados para cada anio"""
+    ListasPromediosAnuales = []
+    for anio in anios:    # Para cada anio calcula un promedio de todas las estaciones
         num = 0
         den = 0
         for i in range(anio[0], anio[1]):
@@ -295,8 +291,8 @@ def promedioanual(CeNO2, CoNO2, BoNO2, PaNO2, anios):
             if not np.isnan(PaNO2[i]):
                 num += PaNO2[i]
                 den += 1
-        promanu.append(num/den)
-    return promanu
+        ListasPromediosAnuales.append(num/den)
+    return ListasPromediosAnuales
 
 
 def obtener_promedio_anual(CeNO2, CoNO2, BoNO2, PaNO2):
@@ -305,7 +301,7 @@ def obtener_promedio_anual(CeNO2, CoNO2, BoNO2, PaNO2):
     inicio = dt.datetime.strftime(fechas[0], "%Y") # Inicio 
     fin = dt.datetime.strftime(fechas[-1], "%Y") # Fin 
     anios, indices_anios = lista_anios(fechas, inicio, fin) # Lista con posiciones de los anios inicial y final
-    mean_anual = promedioanual(CeNO2, CoNO2, BoNO2, PaNO2, indices_anios) # Promedio anual
+    mean_anual = crearListasPromediosAnuales(CeNO2, CoNO2, BoNO2, PaNO2, indices_anios) # Promedio anual
     return mean_anual
 
 # RATIOS DE EMISIÓN #
@@ -335,16 +331,13 @@ def crearListasDeRatios(fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem
 
 # ARCHIVOS ESTACIONES ##
 
-def cargo_datos_estaciones(ubicacion_arch):
-    """
-    A partir del archivo de las estaciones genera distintas listas de utilidad para los mapas
-    """
+def cargo_datos_estaciones(archivocsv):
+    """A partir del archivo de las estaciones genera distintas listas de utilidad para los mapas"""
     coordenadas = []
     valoresx = []
     valoresy = []
     nombre_estacion = []
-    # Lectura del archivo y se guardan los valores de interes en distintas listas
-    with open(ubicacion_arch, 'r', encoding="utf8") as archivo:
+    with open(archivocsv, 'r', encoding="utf8") as archivo: # Lectura del archivo y se guardan los valores de interes en distintas listas
         filas = csv.reader(archivo, delimiter=';')
         next(filas)
         for line in filas:
@@ -528,9 +521,9 @@ def crearListasNO2Ceros(archivocsv):
 def crearGraficoScatter_totales(archivocsv):
     """Funcion que genera distintos subplots para cada estacion, graficando la emision de NO2
     en funcion del tiempo."""
-    fechas = convertir_fechas(archivocsv)  # Mismas que antes# 01 Fechas
-    CeNO2_ceros, CoNO2_ceros, BoNO2_ceros, PaNO2_ceros = crearListasNO2Ceros(archivocsv)# 02 NO2
-    quickSort(fechas, CeNO2_ceros, CoNO2_ceros, BoNO2_ceros, PaNO2_ceros)# 03 quickSort
+    fechas = convertir_fechas(archivocsv)
+    CeNO2_ceros, CoNO2_ceros, BoNO2_ceros, PaNO2_ceros = crearListasNO2Ceros(archivocsv)
+    quickSort(fechas, CeNO2_ceros, CoNO2_ceros, BoNO2_ceros, PaNO2_ceros)
     estacion = [CeNO2_ceros, CoNO2_ceros,
                 BoNO2_ceros, PaNO2_ceros]
     nombre_estacion = ['CENTENARIO', 'CORDOBA', 'LA BOCA', 'PALERMO']
@@ -563,9 +556,8 @@ def crearGraficoScatter_totales(archivocsv):
 
 #09 SENSOR APAGADO#####################################################################
 
-
 def posMayor(lista):
-    """Recibe una lista y devuleve la posición del número entero deuna lista de enteros.Función auxiliar
+    """FUNCIÓN AUXILIAR: Recibe una lista y devuleve la posición del número entero deuna lista de enteros.Función auxiliar
     de elSensorMasApagado."""
     i = 1
     mayor = 0
@@ -579,7 +571,7 @@ def posMayor(lista):
 
 
 def elSensorMasApagado(CeNO2, CoNO2, BoNO2):
-    """recibe tres lista de mediciones de NO2, cuenta la cantidad medición en la que
+    """FUNCIÓN PRINCIPAL: recibe tres lista de mediciones de NO2, cuenta la cantidad medición en la que
     el sensor estuvo apagado ("NaN"), devuelve un string indicando el nombre del
     sensor que estuvo más tiempo apagado"""
     competidores = ["Centenario", "Córdoba", "La Boca"]
