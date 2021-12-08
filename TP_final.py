@@ -387,7 +387,7 @@ def calculo_fecha_desde_semanas(delta):
 # FUNCIÓN PRINCIPAL - crear mapas
 
 
-def mapa_fecha(ratios, fecha, todas=False):
+def crearMapasSemanales(ratios, fecha, todas=False):
     """
     Funcion que crea mapas para las estaciones.
     Permite con el parametro todas, generar la totalidad de las fotos de mapas semana a semana
@@ -557,18 +557,12 @@ def crearListasgas_ceros(archivocsv):
     return centenarioNO2, cordobaNO2, bocaNO2, palermoNO2
 
 
-def crearGraficoScatter_totales(archivoAire):
+def crearGraficoScatter_totales(archivocsv):
     """Funcion que genera distintos subplots para cada estacion, graficando la emision de NO2
     en funcion del tiempo."""
-
-    
-    # 01 Fechas
-    fechas = convertir_fechas(archivoAire)  # Mismas que antes
-    # 02 NO2
-    CeNO2_ceros, CoNO2_ceros, BoNO2_ceros, PaNO2_ceros = crearListasgas_ceros(archivoAire)
-    # 03 quickSort
-    quickSort(fechas, CeNO2_ceros, CoNO2_ceros, BoNO2_ceros, PaNO2_ceros)
-
+    fechas = convertir_fechas(archivocsv)  # Mismas que antes# 01 Fechas
+    CeNO2_ceros, CoNO2_ceros, BoNO2_ceros, PaNO2_ceros = crearListasgas_ceros(archivocsv)# 02 NO2
+    quickSort(fechas, CeNO2_ceros, CoNO2_ceros, BoNO2_ceros, PaNO2_ceros)# 03 quickSort
     estacion = [CeNO2_ceros, CoNO2_ceros,
                 BoNO2_ceros, PaNO2_ceros]
     nombre_estacion = ['CENTENARIO', 'CORDOBA', 'LA BOCA', 'PALERMO']
@@ -592,7 +586,6 @@ def crearGraficoScatter_totales(archivoAire):
             tick.label.set_fontsize(7)
             tick.label.set_fontsize('medium')
         count += 1
-
     plt.setp(axes[-1], xlabel='Fecha')
     plt.xlabel("Fecha",
                fontdict={'fontsize': 14, 'fontweight': 'bold'})
@@ -633,8 +626,8 @@ def elSensorMasApagado(CeNO2, CoNO2, BoNO2):
     j = posMayor(contadores)
     return competidores[j]
 
-# GENERACIÓN DE PARÁMETROS NECESARIOS PARA LAS CORRIDAS Y PLOTS
 
+# GENERACIÓN DE PARÁMETROS NECESARIOS PARA LAS CORRIDAS Y PLOTS############################################
 archivoEstaciones = "estaciones-ambientales.csv"
 archivocsv = "calidad-aire.csv"# Ubicacion de los archivos en carpeta del programa
 
@@ -654,9 +647,12 @@ print("Listas y parámetros generados!")
 ratios = crearListasDeRatios(fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem, 1000)# 07 Mapas semanales
 
 
-# 08 GRAFICOS
-# %%  Mapa Coordenadas
-mapa_fecha(ratios, todas=True)  # Crea los mapas semanales en su totalidad o para una dada fecha que le especifiquemos.
+# GRAFICOS ####################################################################################################
+
+
+# %% Mapas semanales
+crearMapasSemanales(ratios, "2019-03-15" ,todas=False)  # Crea los mapas semanales en su totalidad (todas=True) o para una dada fecha que le especifiquemos (todas=false).
+                                                        # El formato de la fecha debe ser "YYYY-MM-DD"
 
 
 # %% Grafico Plot y Scatter
@@ -666,7 +662,7 @@ crearGraficoScatter(fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem)
 
 
 #%% 09 El sensor más apagado
-print("El segundo sensor más apagado fue el de",elSensorMasApagado(CeNO2, CoNO2, BoNO2))
+print("El sensor más apagado fue el de Palermos, el segundo el de",elSensorMasApagado(CeNO2, CoNO2, BoNO2))
 crearGraficoScatter_totales(archivocsv)
 
 
