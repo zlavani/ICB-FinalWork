@@ -1,9 +1,13 @@
 # BONUS TRACK #################################################################################
-###############################################################################################
 
-# UPSORT ######################################################################################
-# UPSORT: Este metodo es mas intuitivo algoritmicamente pero es lento, se recomienda guardar las listas una vez ordenadas
-# upSort(fechas, CeNO2, CoNO2, BoNO2, PaNO2) #metodo de ordenamiento
+# Funciones Adicionales y extras del TP_final
+
+
+# UPSORT 
+
+# UPSORT: Metodo mas intuitivo algoritmicamente pero lento, se recomienda guardar las listas una vez ordenadas
+# upSort(fechas, CeNO2, CoNO2, BoNO2, PaNO2) #metodo de ordenamiento #linea de corrida
+
 # Guardado y lectura de las listas
 # guardar_listas(fechas, CeNO2, CoNO2, BoNO2, PaNO2)  # Guardado de las listas
 # fechas, CeNO2, CoNO2, BoNO2, PaNO2 = leer_listas() # Lectura de las listas
@@ -32,7 +36,7 @@ def upSort(fechas, a, b, c, d):
         d[i], d[posMin] = d[posMin], d[i]
     return fechas, a, b, c, d
 
-# Breakpoint Guardar y Leer #############################################################################
+# Breakpoint Guardar y Leer 
 
 def guardar_listas(fechas, CeNO2, CoNO2, BoNO2, PaNO2):
     with open("listas/fechas.txt", "w") as archivo:
@@ -80,8 +84,76 @@ def leer_listas():
     return fechas, CeNO2, CoNO2, BoNO2, PaNO2
 
 
-#EXTRA GRÁFICOS##########################################################################################
+#EXTRA GRÁFICOS ##########################################################################################
+import TP_final
+import numpy as np  # usada para detectar nans
+import folium  # Libreria para mapas
+from folium import plugins  # Distintos graficos de Folium
+import datetime as dt
+from datetime import datetime, timedelta
+import plotly.express as px  # graficos desde otra libreria
 
+
+# 07 Mapa Folium A lo largo del tiempo
+def mapa_longitudinal(fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem):
+    """
+    Funcion que crea mapas para las estaciones a lo largo del tiempo. 
+    """
+    # Lectura del archivo estaciones para generar listas
+    coordenadas, nombre_estacion, promx, promy = TP_final.cargo_datos_estaciones(
+        'estaciones-ambientales.csv')
+
+    # Se crean los ratios
+    ratios_heat = TP_final.crearListasDeRatios(
+        fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem, 0.8)
+
+    # Se crean las coordenadas iniciales
+    initial_data = coordenadas
+
+    # Se crean los datos para todas las semanas
+    move_data = np.random.normal(size=(4, 2)) * 0
+    data = [(initial_data + move_data * i).tolist()
+            for i in range(len(fechasInicio))]
+
+    # Se agregan los datos de los ratios creados
+    for i in range(len(data)):
+        for e in range(len(data[i])):
+            data[i][e].append([ratios_heat[nombre_estacion[e]][i]])
+    dias = []
+
+    for e in fechasInicio:  # Creamos los labels
+        dias.append(datetime.strftime(e, "%Y-%m-%d"))
+    # Se grafica
+    m = folium.Map([promy, promx], tiles="CartoDB Dark_Matter", zoom_start=13)
+    hm = plugins.HeatMapWithTime(data, gradient={
+        0.0: 'blue', 0.2: 'lime', 0.4: 'yellow', 0.6: 'orange', 0.8: 'red'}, min_opacity=0.4, max_opacity=2, radius=50, index=dias)
+    hm.add_to(m)
+    return m
+
+
+# 08  Scatter Interactivo con Pyexpress 
+def py_scatter_numpy(fechasInicio,  CeMeansem, CoMeansem, BoMeansem, PaMeansem):
+    """
+    Plotea de manera interactiva las emisiones pasadas, en función del tiempo.
+    """
+    fechas = fechasInicio + fechasInicio + fechasInicio + fechasInicio
+    emision = CeMeansem + CoMeansem + BoMeansem + PaMeansem
+    emision = [float(x) if isinstance(x, float) else 0.0 for x in emision]
+    emision = [0 if math.isnan(x) else x for x in emision]
+
+    estacion = ['CENTENARIO']*(len(CeMeansem)) + ['CORDOBA']*len(CoMeansem) + [
+        'LA BOCA']*(len(BoMeansem)) + ['PALERMO']*len(PaMeansem)
+
+    Ar_data = np.array([fechas, emision, estacion]).T
+    fields = ['fechasInicio',  'Emision', 'Estacion']
+    datafig = px.scatter(x=Ar_data[:, fields.index('fechasInicio')].tolist(),
+                         y=Ar_data[:, fields.index('Emision')].tolist(),
+                         color=Ar_data[:, fields.index('Estacion')].tolist(),
+                         size=Ar_data[:, fields.index('Emision')].tolist(), labels={'x': 'Fecha', 'y': 'Emision NO2', 'color': 'Estacion'})
+    datafig.show()
+
+
+# 09 Mapa del promedio de emision de NO2 total  
 def minPos(lista):
     """Antitesis de posMayor, recibe una lista y devuleve la posición del menor número entero de una lista de enteros.
     Función auxiliar de elSensorMasApagado."""
@@ -134,7 +206,7 @@ def estadistica_gral(CeNO2, CoNO2, BoNO2, PaNO2):
 
 def mapa_toxico(CeNO2, CoNO2, BoNO2, PaNO2):
     """Genera un mapa dependiendo de la toxicidad de cada estacion asigna distintos iconos y el radio es el promedio de emision"""
-    coordenadas, nombre_estacion, promx, promy = cargo_datos_estaciones(
+    coordenadas, nombre_estacion, promx, promy = TP_final.cargo_datos_estaciones(
         'estaciones-ambientales.csv')
     colores = ['red', 'blue', 'green', 'purple']
     zeros, competidores = estadistica_gral(CeNO2, CoNO2, BoNO2, PaNO2)
@@ -161,43 +233,4 @@ def mapa_toxico(CeNO2, CoNO2, BoNO2, PaNO2):
             color=colores[j],
             fill=True,
         ).add_to(m)
-    return m
-
-
-# ? 07 Mapa Folium Version 2.0
-
-
-def mapa_longitudinal():
-    """
-    Funcion que crea mapas para las estaciones a lo largo del tiempo. 
-    """
-    # Lectura del archivo estaciones para generar listas
-    coordenadas, nombre_estacion, promx, promy = cargo_datos_estaciones(
-        'estaciones-ambientales.csv')
-
-    # Se crean los ratios
-    ratios_heat = crearListasDeRatios(
-        fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem, 0.8)
-
-    # Se crean las coordenadas iniciales
-    initial_data = coordenadas
-
-    # Se crean los datos para todas las semanas
-    move_data = np.random.normal(size=(4, 2)) * 0
-    data = [(initial_data + move_data * i).tolist()
-            for i in range(len(fechasInicio))]
-
-    # Se agregan los datos de los ratios creados
-    for i in range(len(data)):
-        for e in range(len(data[i])):
-            data[i][e].append([ratios_heat[nombre_estacion[e]][i]])
-    dias = []
-
-    for e in fechasInicio:  # Creamos los labels
-        dias.append(datetime.strftime(e, "%Y-%m-%d"))
-    # Se grafica
-    m = folium.Map([promy, promx], tiles="CartoDB Dark_Matter", zoom_start=13)
-    hm = plugins.HeatMapWithTime(data, gradient={
-        0.0: 'blue', 0.2: 'lime', 0.4: 'yellow', 0.6: 'orange', 0.8: 'red'}, min_opacity=0.4, max_opacity=2, radius=50, index=dias)
-    hm.add_to(m)
     return m
