@@ -227,14 +227,15 @@ def calcularPromediosSemanales(listaDeSemanas, listaDeNO2):
     return listaPromedios
 
 
-def obtener_promedio(fechas, listaDeSemanas, a, b, c, d):
-    """FUNCIÓN PRINCIPAL: recibe una """
+def obtener_promedio(fechas, listaDeSemanas, CeNO2, CoNO2, BoNO2, PaNO2):
+    """FUNCIÓN PRINCIPAL: recibe una lista de fechas, una lista con los indices separados por semanas,
+    y las listas mediciones de NO2 para cada una de las estaciones (CeNO2, CoNO2, BoNO2, PaNO2)"""
     start, end = buscarPrimeryUltimoLunes(fechas)
     fechasInicio = (crearListaDeLunes(start, end))[:-1]
-    aMean = calcularPromediosSemanales(listaDeSemanas, a)
-    bMean = calcularPromediosSemanales(listaDeSemanas, b)
-    cMean = calcularPromediosSemanales(listaDeSemanas, c)
-    dMean = calcularPromediosSemanales(listaDeSemanas, d)
+    aMean = calcularPromediosSemanales(listaDeSemanas, CeNO2)
+    bMean = calcularPromediosSemanales(listaDeSemanas, CoNO2)
+    cMean = calcularPromediosSemanales(listaDeSemanas, BoNO2)
+    dMean = calcularPromediosSemanales(listaDeSemanas, PaNO2)
     return fechasInicio, aMean, bMean, cMean, dMean
 
 # 07 MAPAS SEMANALES #############################################################################
@@ -242,9 +243,9 @@ def obtener_promedio(fechas, listaDeSemanas, a, b, c, d):
 # PROMEDIOS ANUALES
 
 
-def busca_anios(listaFechas, anio, inicio):
-    """FUNCIÓN AUXILIAR: Devuelve una lista de indices que corresponden con el anio ingresado
-        Arranca en inicio para no recorrer la lista entera"""
+def buscarIndicesDeCadaAño(listaFechas, anio, inicio):
+    """FUNCIÓN AUXILIAR: Recibe una lista de fechas ordenada, una año de busqueda y un índice
+    de inicio de la iteración, y devuelve una lista de indices"""
     indices = []
     i = inicio
     while True:         # Recorremos la listaFechas buscando coincidencias con nuestro anio para guardar los indices
@@ -257,17 +258,15 @@ def busca_anios(listaFechas, anio, inicio):
             i += 1
 
 
-def lista_anios(fechas, prin, fin):
-    """
-    FUNCIÓN AUXILIAR: Devuelve una lista con largo de los anios de prin a fin.
-    Para cada anio tiene una lista, que poseen los indices en donde comienza y termina cada anio lista fechas
-    """
-    anios = list(range(int(prin), int(
+def crearListaIndicesDeAños(fechas, inicio, fin):
+    """FUNCIÓN AUXILIAR: Recibe una lista de fechas, un año de inicio, y uno de fin, y devuelve una lista
+    donde para cada anio tiene una lista, que contiene los indices incial y final de cada anio en la lista de fechas"""
+    anios = list(range(int(inicio), int(
         fin)+1))      # Generamos una lista de anios y luego guardamos las posiciones (inicial y final) de los mismos en lista_anios_completa
     lista_anios_completa = []
     arranque = 0
     for anio in anios:
-        indices = busca_anios(fechas, anio, arranque)
+        indices = buscarIndicesDeCadaAño(fechas, anio, arranque)
         if len(indices) > 0:
             lista_anios_completa.append([indices[0], indices[-1]])
             arranque = indices[-1]+1
@@ -305,7 +304,7 @@ def obtener_promedio_anual(CeNO2, CoNO2, BoNO2, PaNO2):
     inicio = dt.datetime.strftime(fechas[0], "%Y")  # Inicio
     fin = dt.datetime.strftime(fechas[-1], "%Y")  # Fin
     # Lista con posiciones de los anios inicial y final
-    anios, indices_anios = lista_anios(fechas, inicio, fin)
+    anios, indices_anios = crearListaIndicesDeAños(fechas, inicio, fin)
     mean_anual = crearListasPromediosAnuales(
         CeNO2, CoNO2, BoNO2, PaNO2, indices_anios)  # Promedio anual
     return mean_anual
@@ -316,7 +315,7 @@ def obtener_promedio_anual(CeNO2, CoNO2, BoNO2, PaNO2):
 def crearListasDeRatios(fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem, factor):
     """
     Para la emision promedio semanal, genera el ratio de emision semanal relativizado al promedio anual. 
-    Recibe la listas de prom anuales y semanales y ademas la lista de fechas inicio para poder 
+    Recibe la listas de promedios anuales y semanales, y ademas la lista de fechas inicio para poder 
     relacionar una lista con la otra.
     Devuelve un diccionario con los nombres de las estaciones como keys y como values la lista de los ratios
     """
@@ -429,7 +428,7 @@ def crearMapasSemanales(fecha, ubicacion_guardado, todas=False):
                 folium.CircleMarker(
                     location=coordenadas[i],
                     radius=5, popup="NaN",
-                    tooltip=f"No emision de NO2 en la semana del {fecha}",
+                    tooltip=f"N/A semana {fecha}",
                     color="black", fill=True, fill_color="#3186cc").add_to(m)
             m.save(f"{ubicacion_guardado}/mapa_" + str(fecha)+".html")    # El usuario debe elegir la ruta
     return m
@@ -632,7 +631,9 @@ print("Listas y parámetros generados!")
 
 
 # %% MAPAS SEMANALES
-# Crea los mapas semanales en su totalidad (todas=True) o para una dada fecha que le especifiquemos (todas=false). Crear una carpeta y pasar el nombre como parametro
+# Crea los mapas semanales en su totalidad (todas=True) o para
+# una dada fecha que le especifiquemos (todas=false).
+# Crear una carpeta y pasar el nombre como parametro
 crearMapasSemanales("2020-03-15",'graficos', todas=False)
 # El formato de la fecha debe ser "YYYY-MM-DD" 
 
