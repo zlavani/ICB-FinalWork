@@ -18,7 +18,7 @@ from matplotlib import ticker
 # 01 FECHAS #############################################################################
 
 def crearListasCrudasDeFechasYHoras(archivoCsv):
-    """A partir del archivo csv pasado genera dos listas a partir de la columna con las fechas 
+    """FUNCIÓN AUXILIAR: A partir del archivo csv pasado genera dos listas a partir de la columna con las fechas 
     y otra con las horas"""
     with open(archivoCsv, "rt") as archivo:
         filas = csv.reader(archivo)
@@ -32,9 +32,7 @@ def crearListasCrudasDeFechasYHoras(archivoCsv):
 
 
 def pasarFechasAFormatoDatetime(lista):
-    """
-    Esta funcioon transforma la lista pasada con fechas a un formato Datetime
-    """
+    """FUNCIÓN AUXILIAR: Esta funcioon transforma la lista pasada con fechas a un formato Datetime"""
     fechasDatetime = []
     for i in lista:
         fechasDatetime.append(dt.datetime.strptime(i, "%d%b%Y"))
@@ -42,9 +40,7 @@ def pasarFechasAFormatoDatetime(lista):
 
 
 def sacarDiasDeHorasMayoresA24(listaHorasInt):
-    """
-    A partir de una lista de horas la descompone en sumar un dia y pasar el resto de horas en otra lista 
-    """
+    """FUNCIÓN AUXILIAR: A partir de una lista de horas la descompone en sumar un dia y pasar el resto de horas en otra lista"""
     horas = []
     dias = []
     for i in listaHorasInt:
@@ -58,7 +54,7 @@ def sacarDiasDeHorasMayoresA24(listaHorasInt):
 
 
 def convertir_fechas(archivoCsv):
-    """ FUNCIÓN PRINCIPAL: que lee el csv y a partir del mismo lo que hace es generar una lista de fechas"""
+    """FUNCIÓN PRINCIPAL: que lee el csv y a partir del mismo lo que hace es generar una lista de fechas"""
     fechasStr, horasInt = crearListasCrudasDeFechasYHoras(archivoCsv)
     fechasDatetime = pasarFechasAFormatoDatetime(fechasStr)
     horas, dias = sacarDiasDeHorasMayoresA24(horasInt)
@@ -70,9 +66,8 @@ def convertir_fechas(archivoCsv):
 
 # 02 NO2 #############################################################################
 
-
 def crearListasStrNO2(archivoCsv):
-    """Recibe un archivo .csv, y devuelve la mediciones de NO2 aún como string"""
+    """FUNCIÓN AUXILIAR: Recibe un archivo .csv, y devuelve la mediciones de NO2 aún como string"""
     with open(archivoCsv, "rt") as archivoCsv:
         filas = csv.reader(archivoCsv)
         next(filas)
@@ -86,7 +81,7 @@ def crearListasStrNO2(archivoCsv):
 
 
 def procesarListasStrNO2(lista):
-    """Recibe un lista de strings y devuelve una lista de enteros (y "NaN"s)"""
+    """FUNCIÓN AUXILIAR: Recibe un lista de strings y devuelve una lista de enteros (y "NaN"s)"""
     listaInt = []
     for i in lista:
         try:
@@ -139,7 +134,7 @@ def moverMayoresYMenores(lista, a, b, c, d, inicio, fin):
 
 
 def quickSortAux(lista, a, b, c, d, inicio, fin):
-    """función auxiliar de quickSort, recibe cinco listas y las posiciones (inici y fin)
+    """FUNCIÓN AUXILIAR de quickSort, recibe cinco listas y las posiciones (inici y fin)
     entre los cuales se encuentran los elemento que se desean ordenar."""
     if inicio < fin:
         posPivote = moverMayoresYMenores(lista, a, b, c, d, inicio, fin)
@@ -148,8 +143,8 @@ def quickSortAux(lista, a, b, c, d, inicio, fin):
 
 
 def quickSort(lista, a, b, c, d):
-    """Recibe sólo las cinco listas, y indica los parámetros necesarios para que función
-    quickSortAux pueda funcionar correctamente"""
+    """FUNCIÓN PRINCIPAL: Recibe sólo las cinco listas, y indica los parámetros necesarios
+    para que función quickSortAux pueda funcionar correctamente"""
     quickSortAux(lista, a, b, c, d, 0, len(lista)-1)
     return print("Quicksort finalizado!")
 
@@ -192,7 +187,7 @@ def crearListaDeListas(listaLunes):
 
 
 def extraer_semanas(fechas):
-    """FUNCIÓN AUXILIAR: Dada una lista de fechas (ordenadas), separa los indices de las fechas en listas por cada
+    """FUNCIÓN PRINCIPAL: Dada una lista de fechas (ordenadas), separa los indices de las fechas en listas por cada
     semana completa (de un lunes 00:00:00hs al próximo lunes 00:00:00hs)"""
     primerLunes, ultimoLunes = buscarPrimeryUltimoLunes(fechas)
     bolsaLunes = crearListaDeLunes(primerLunes, ultimoLunes)
@@ -210,8 +205,9 @@ def extraer_semanas(fechas):
 
 # 05 PROMEDIOS SEMANALES #############################################################################
 
-
 def calcularPromediosSemanales(listaDeSemanas, listaDeNO2):
+    """FUNCIÓN AUXILIAR:Recibe una lista de índices agrupados por semanas, y la lista de mediciones de
+    NO2 para un dado sensor, y crea (para ese sensor) una lista de promedios semanales"""
     listaPromedios = []
     for semana in listaDeSemanas:
         if len(semana) == 0:
@@ -231,7 +227,7 @@ def calcularPromediosSemanales(listaDeSemanas, listaDeNO2):
 
 
 def obtener_promedio(fechas, listaDeSemanas, a, b, c, d):
-    """FUNCIÓN PRINCIPAL:"""
+    """FUNCIÓN PRINCIPAL: recibe una """
     start, end = buscarPrimeryUltimoLunes(fechas)
     fechasInicio = (crearListaDeLunes(start, end))[:-1]
     aMean = calcularPromediosSemanales(listaDeSemanas, a)
@@ -384,8 +380,9 @@ def calculo_fecha_desde_semanas(delta):
         except ValueError:
             print('Format is YYYY-MM-DD')
 
-# FUNCIÓN PRINCIPAL - crear mapas
 
+
+# FUNCIÓN PRINCIPAL - crear mapas
 
 def crearMapasSemanales(ratios, fecha, todas=False):
     """
@@ -393,13 +390,9 @@ def crearMapasSemanales(ratios, fecha, todas=False):
     Permite con el parametro todas, generar la totalidad de las fotos de mapas semana a semana
     Ademas permite ingresar una determinada semana/fecha y generar un mapa para la misma
     """
-    
     coordenadas, nombre_estacion, promx, promy = cargo_datos_estaciones(
     'estaciones-ambientales.csv')# Lectura del archivo estaciones para generar listas
-
     colores = ['red', 'blue', 'green', 'purple']
-
-    
     if todas == True:# Decision de si recorremos todas las semanas o una en particular
         fecha_final = len(fechasInicio)
         fecha_inicial = 0
@@ -507,31 +500,28 @@ def crearGraficoScatter(fechasInicio, CeMean, CoMean, BoMean, PaMean):
 
 # SUBPLOTS ###
 
-def listToInt_ceros(lista):
-    """Para la lista pasada transforma los valores a int o a ceros"""
+def procesarListasStrNO2Ceros(lista):
+    """Para la lista pasada transforma los valores a int, ó a ceros"""
     listaInt = []
     for i in lista:
         try:
-            if i == "<0.05" or i == "< 0.05" or i == "<0.04":
+            if i == "<0.05":
                 listaInt.append(0.025)
-            elif i == "<0.5":
-                listaInt.append(0.05)
             else:
                 listaInt.append(int(i))
         except:
-            # listaInt.append("NaN")
             listaInt.append(0)
     return listaInt
 
 
-def crearListasgas_ceros(archivocsv):
+def crearListasNO2Ceros(archivocsv):
     """ Similar a crear lista de gas pero con nueva transformacion de las listas de las estaciones"""
     centenarioNoInt, cordobaNoInt, bocaNoInt, palermoNoInt = crearListasStrNO2(
         archivocsv)
-    centenarioNO2 = listToInt_ceros(centenarioNoInt)
-    cordobaNO2 = listToInt_ceros(cordobaNoInt)
-    bocaNO2 = listToInt_ceros(bocaNoInt)
-    palermoNO2 = listToInt_ceros(palermoNoInt)
+    centenarioNO2 = procesarListasStrNO2Ceros(centenarioNoInt)
+    cordobaNO2 = procesarListasStrNO2Ceros(cordobaNoInt)
+    bocaNO2 = procesarListasStrNO2Ceros(bocaNoInt)
+    palermoNO2 = procesarListasStrNO2Ceros(palermoNoInt)
     return centenarioNO2, cordobaNO2, bocaNO2, palermoNO2
 
 
@@ -539,7 +529,7 @@ def crearGraficoScatter_totales(archivocsv):
     """Funcion que genera distintos subplots para cada estacion, graficando la emision de NO2
     en funcion del tiempo."""
     fechas = convertir_fechas(archivocsv)  # Mismas que antes# 01 Fechas
-    CeNO2_ceros, CoNO2_ceros, BoNO2_ceros, PaNO2_ceros = crearListasgas_ceros(archivocsv)# 02 NO2
+    CeNO2_ceros, CoNO2_ceros, BoNO2_ceros, PaNO2_ceros = crearListasNO2Ceros(archivocsv)# 02 NO2
     quickSort(fechas, CeNO2_ceros, CoNO2_ceros, BoNO2_ceros, PaNO2_ceros)# 03 quickSort
     estacion = [CeNO2_ceros, CoNO2_ceros,
                 BoNO2_ceros, PaNO2_ceros]
@@ -639,9 +629,13 @@ crearGraficoPlot(fechasInicio, CeMeansem, CoMeansem,
 crearGraficoScatter(fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem)
 
 
-#%% 09 El sensor más apagado
+
+
+#%% 09 EL SENSOR MÁS APAGADO
 print("El sensor más apagado fue el de Palermos, el segundo el de",elSensorMasApagado(CeNO2, CoNO2, BoNO2))
 crearGraficoScatter_totales(archivocsv)
+
+
 
 
 # %%
