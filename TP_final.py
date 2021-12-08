@@ -438,6 +438,7 @@ def crearMapasSemanales(ratios, fecha, todas=False):
 
 # 08  MATPLOTLIB #########################################################################
 
+# PLOT #######
 
 def crearGraficoPlot(fechasInicio, CeMean, CoMean, BoMean, PaMean, suavizado=False):
     """plotea los promedios semanales (CeMean,CoMean,BoMean,PaMean), en función
@@ -474,8 +475,8 @@ def crearGraficoPlot(fechasInicio, CeMean, CoMean, BoMean, PaMean, suavizado=Fal
     # plt.savefig("Ploting.pdf")
     return print("ok! Gráfico creados!")
 
-#? ##########################################################################
 
+# SCATTER ########
 
 def crearGraficoScatter(fechasInicio, CeMean, CoMean, BoMean, PaMean):
     """
@@ -503,31 +504,8 @@ def crearGraficoScatter(fechasInicio, CeMean, CoMean, BoMean, PaMean):
     plt.show()
     return print("ok! Gráfico creados!")
 
-# 08  Scatter Interactivo con Pyexpress ########################################################################
 
-
-def py_scatter_numpy(fechasInicio,  CeMeansem, CoMeansem, BoMeansem, PaMeansem):
-    """
-    Plotea de manera interactiva las emisiones pasadas, en función del tiempo.
-    """
-    fechas = fechasInicio + fechasInicio + fechasInicio + fechasInicio
-    emision = CeMeansem + CoMeansem + BoMeansem + PaMeansem
-    emision = [float(x) if isinstance(x, float) else 0.0 for x in emision]
-    emision = [0 if math.isnan(x) else x for x in emision]
-
-    estacion = ['CENTENARIO']*(len(CeMeansem)) + ['CORDOBA']*len(CoMeansem) + [
-        'LA BOCA']*(len(BoMeansem)) + ['PALERMO']*len(PaMeansem)
-
-    Ar_data = np.array([fechas, emision, estacion]).T
-    fields = ['fechasInicio',  'Emision', 'Estacion']
-    datafig = px.scatter(x=Ar_data[:, fields.index('fechasInicio')].tolist(),
-                         y=Ar_data[:, fields.index('Emision')].tolist(),
-                         color=Ar_data[:, fields.index('Estacion')].tolist(),
-                         size=Ar_data[:, fields.index('Emision')].tolist(), labels={'x': 'Fecha', 'y': 'Emision NO2', 'color': 'Estacion'})
-    datafig.show()
-
-
-# Grafico de Emision NO2 en Subplots #############################################################################
+# SUBPLOTS ###
 
 def listToInt_ceros(lista):
     """Para la lista pasada transforma los valores a int o a ceros"""
@@ -666,13 +644,18 @@ print("El sensor más apagado fue el de Palermos, el segundo el de",elSensorMasA
 crearGraficoScatter_totales(archivocsv)
 
 
-# %% Grafico Scatter Pyexp: Promedios Emisiones semanales
-py_scatter_numpy(fechasInicio,  CeMeansem, CoMeansem,BoMeansem, PaMeansem)  # Semanales
+# %%
+# EXTRAS #############################################################################################
+from Extras import mapa_longitudinal
+from Extras import mapa_toxico
 
+# Grafico Scatter Pyexp: Promedios Emisiones semanales
+#Extras.py_scatter_numpy(fechasInicio,  CeMeansem, CoMeansem,BoMeansem, PaMeansem)  # Semanales
 
-# %% Mapa Logintudinal
-mapa_longitudinal()
+# Mapa Logintudinal
+mapa_longitudinal(fechasInicio,  CeMeansem, CoMeansem,BoMeansem, PaMeansem)
 
-# %% Mapa de Toxicidad
+# Mapa de Toxicidad
 mapa_toxico(CeNO2, CoNO2, BoNO2, PaNO2)
 
+# %%
