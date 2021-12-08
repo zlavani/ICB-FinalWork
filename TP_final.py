@@ -4,6 +4,7 @@ import datetime as dt
 import numpy as np  # usada para detectar nans
 from datetime import datetime, timedelta
 import math  # usada para detectar nans
+
 # Graficos:
 import folium  # Libreria para mapas
 from folium import plugins  # Distintos graficos de Folium
@@ -632,7 +633,6 @@ def crearGraficoScatter_totales(archivoAire):
     for i in axes:
         i.margins(x=0)
         i.scatter(fechas, estacion[count], color=colores[count], s=1)
-        from matplotlib.ticker import MaxNLocator
         plt.xticks(rotation=45)
         i.set_ylabel("NO2 Mean",
                      fontdict={'fontsize': 14, 'fontweight': 'bold'})
