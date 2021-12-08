@@ -13,7 +13,7 @@ from matplotlib.ticker import MaxNLocator  # Permite arreglar ejes
 import matplotlib.dates as mdates  # Transforma fechas en graficos
 from scipy.signal import savgol_filter  # Permite hacer ajuste a graficos
 import plotly.express as px  # graficos desde otra libreria
-
+from matplotlib import ticker
 
 # 01 FECHAS #############################################################################
 
@@ -240,9 +240,9 @@ def obtener_promedio(fechas, listaDeSemanas, a, b, c, d):
     dMean = calcularPromediosSemanales(listaDeSemanas, d)
     return fechasInicio, aMean, bMean, cMean, dMean
 
-# 07 PROMEDIOS Anuales #############################################################################
+# 07 MAPAS SEMANALES #############################################################################
 
-
+# PROMEDIOS ANUALES
 def busca_anios(listaFechas, anio, inicio):
     """FUNCIÓN AUXILIAR: Devuelve una lista de indices que corresponden con el anio ingresado
         Arranca en inicio para no recorrer la lista entera"""
@@ -312,9 +312,7 @@ def obtener_promedio_anual(CeNO2, CoNO2, BoNO2, PaNO2):
     mean_anual = promedioanual(CeNO2, CoNO2, BoNO2, PaNO2, indices_anios) # Promedio anual
     return mean_anual
 
-# 07 RATIOS DE EMISIÓN #############################################################################
-
-
+# RATIOS DE EMISIÓN #
 def crearListasDeRatios(fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem, factor):
     """
     Para la emision promedio semanal, genera el ratio de emision semanal relativizado al promedio anual. 
@@ -322,15 +320,11 @@ def crearListasDeRatios(fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem
     relacionar una lista con la otra.
     Devuelve un diccionario con los nombres de las estaciones como keys y como values la lista de los ratios
     """
-    # Se calcula el promedio anual para poder relativizar
-    promedio_anual = obtener_promedio_anual(CeNO2, CoNO2, BoNO2, PaNO2)
-
-    # Generacion de las listas de anios 
+    promedio_anual = obtener_promedio_anual(
+        CeNO2, CoNO2, BoNO2, PaNO2)                  # Se calcula el promedio anual para poder relativizar
     anios = list(range(int(dt.datetime.strftime(fechas[0], "%Y")), int(
-        dt.datetime.strftime(fechas[-1], "%Y"))+1))
-
-    # Para cada estacion se recorre el promedio semanal y se lo relativiza al anio correspondiente
-    CeRadios, CoRadios, BoRadios, PaRadios = [], [], [], []
+        dt.datetime.strftime(fechas[-1], "%Y"))+1))                  # Generacion de las listas de anios
+    CeRadios, CoRadios, BoRadios, PaRadios = [], [], [], []         # Para cada estacion se recorre el promedio semanal y se lo relativiza al anio correspondiente
     for i in range(len(fechasInicio)):
         for j in range(len(anios)):
             if int(dt.datetime.strftime(fechasInicio[i], "%Y")) == anios[j]:
@@ -338,15 +332,12 @@ def crearListasDeRatios(fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem
                 CoRadios.append((CoMeansem[i]/promedio_anual[j])*factor)
                 BoRadios.append((BoMeansem[i]/promedio_anual[j])*factor)
                 PaRadios.append((PaMeansem[i]/promedio_anual[j])*factor)
-
-    # Generacion de un diccionario para retornar
     ratios = {'LA BOCA': BoRadios, 'CENTENARIO': CeRadios,
-              'CORDOBA': CoRadios, 'PALERMO': PaRadios}
+              'CORDOBA': CoRadios, 'PALERMO': PaRadios}                       # Generacion de un diccionario para retornar
 
     return ratios
 
-#? 07 Lectura de Arch Estaciones #############################################################################
-
+# ARCHIVOS ESTACIONES ##
 
 def cargo_datos_estaciones(ubicacion_arch):
     """
@@ -393,23 +384,23 @@ def calculo_fecha_desde_semanas(delta):
         except ValueError:
             print('Format is YYYY-MM-DD')
 
-#? 07 Mapa Folium Final #############################################################################
+# FUNCIÓN PRINCIPAL - crear mapas
 
 
 def mapa_fecha(ratios, fecha, todas=False):
     """
     Funcion que crea mapas para las estaciones.
     Permite con el parametro todas, generar la totalidad de las fotos de mapas semana a semana
-    Ademas permite ingresar una determinada semana y generar un mapa para la misma
+    Ademas permite ingresar una determinada semana/fecha y generar un mapa para la misma
     """
-    # Lectura del archivo estaciones para generar listas
+    
     coordenadas, nombre_estacion, promx, promy = cargo_datos_estaciones(
-    'estaciones-ambientales.csv')
+    'estaciones-ambientales.csv')# Lectura del archivo estaciones para generar listas
 
     colores = ['red', 'blue', 'green', 'purple']
 
-    # Decision de si recorremos todas las semanas o una en particular
-    if todas == True:
+    
+    if todas == True:# Decision de si recorremos todas las semanas o una en particular
         fecha_final = len(fechasInicio)
         fecha_inicial = 0
     elif todas == False:
@@ -417,17 +408,12 @@ def mapa_fecha(ratios, fecha, todas=False):
             fecha = calculo_fecha_desde_semanas(fecha)
         fecha_final = fecha+1
         fecha_inicial = fecha
-
-    # Generamos el mapa requerido o los mapas 
-    for j in range(fecha_inicial, fecha_final):
+    for j in range(fecha_inicial, fecha_final):# Generamos el mapa requerido o los mapas 
         m = folium.Map(location=[promy, promx], zoom_start=12.5)
         fecha = calculo_fecha_desde_semanas(j)
-        
-        # Graficamos las estaciones
-        for i in range(len(coordenadas)):
+        for i in range(len(coordenadas)):# Graficamos las estaciones
             if not np.isnan(ratios[nombre_estacion[i]][j]):
                 folium.Marker(coordenadas[i],
-                              # popup=f"<i>Estacion {nombre_estacion[i]}</i>",
                               tooltip=f"Estacion {nombre_estacion[i]}",
                               icon=folium.Icon(color=colores[i], icon="info-sign")).add_to(m)
                 folium.Circle(
@@ -447,48 +433,10 @@ def mapa_fecha(ratios, fecha, todas=False):
                     radius=5, popup="NaN",
                     tooltip=f"No emision de NO2 en la semana del {fecha}",
                     color="black", fill=True, fill_color="#3186cc").add_to(m)
-            # m.save("figuras/mapa_" + str(fecha)+".html")
+            # m.save("figuras/mapa_" + str(fecha)+".html")    # El usuario debe elegir la ruta
     return m
 
-# ? 07 Mapa Folium Version 2.0
-
-
-def mapa_longitudinal():
-    """
-    Funcion que crea mapas para las estaciones a lo largo del tiempo. 
-    """
-    # Lectura del archivo estaciones para generar listas
-    coordenadas, nombre_estacion, promx, promy = cargo_datos_estaciones(
-    'estaciones-ambientales.csv')
-
-    # Se crean los ratios 
-    ratios_heat = crearListasDeRatios(fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem, 0.8)
-
-    # Se crean las coordenadas iniciales
-    initial_data = coordenadas
-
-    # Se crean los datos para todas las semanas
-    move_data = np.random.normal(size=(4, 2)) * 0
-    data = [(initial_data + move_data * i).tolist()
-            for i in range(len(fechasInicio))]
-
-    # Se agregan los datos de los ratios creados
-    for i in range(len(data)):
-        for e in range(len(data[i])):
-            data[i][e].append([ratios_heat[nombre_estacion[e]][i]])
-    dias = []
-    
-    for e in fechasInicio: # Creamos los labels
-        dias.append(datetime.strftime(e, "%Y-%m-%d"))
-    # Se grafica
-    m = folium.Map([promy, promx], tiles="CartoDB Dark_Matter", zoom_start=13)
-    hm = plugins.HeatMapWithTime(data, gradient={
-        0.0: 'blue', 0.2: 'lime', 0.4: 'yellow', 0.6: 'orange', 0.8: 'red'}, min_opacity=0.4, max_opacity=2, radius=50, index=dias)
-    hm.add_to(m)
-    return m
-
-
-# ?08  MATPLOTLIB #########################################################################
+# 08  MATPLOTLIB #########################################################################
 
 
 def crearGraficoPlot(fechasInicio, CeMean, CoMean, BoMean, PaMean, suavizado=False):
@@ -652,8 +600,6 @@ def crearGraficoScatter_totales(archivoAire):
         "Emision de NO2 a lo largo de los años en las distintas estaciones")
     plt.show()
 
-    return print("ok! Gráfico creados!")
-
 #09 SENSOR APAGADO#####################################################################
 
 
@@ -687,132 +633,30 @@ def elSensorMasApagado(CeNO2, CoNO2, BoNO2):
     j = posMayor(contadores)
     return competidores[j]
 
+# GENERACIÓN DE PARÁMETROS NECESARIOS PARA LAS CORRIDAS Y PLOTS
 
-def minPos(lista):
-    """Antitesis de posMayor, recibe una lista y devuleve la posición del menor número entero de una lista de enteros.
-    Función auxiliar de elSensorMasApagado."""
-    posMin = 0
-    for i in range(len(lista)):
-        if lista[i] < lista[posMin]:
-            posMin = i
-    return posMin
-
-
-def upSortpeq(fechas, a, b, c):
-    """Ordenadora de listas"""
-    for i in range(len(fechas)):
-        posMin = i+minPos(fechas[i:])
-        fechas[i], fechas[posMin] = fechas[posMin], fechas[i]
-        a[i], a[posMin] = a[posMin], a[i]
-        b[i], b[posMin] = b[posMin], b[i]
-        c[i], c[posMin] = c[posMin], c[i]
-    return fechas, a, b, c
-
-
-def estadistica_gral(CeNO2, CoNO2, BoNO2, PaNO2):
-    """ Estadistica general de las listas totales calcula un a lista de emision y cuenta los dias de emision"""
-    competidores = ['LA BOCA', 'CENTENARIO', 'CORDOBA', 'PALERMO']
-
-    contadores = [0, 0, 0, 0]
-    prendido = [0, 0, 0, 0]
-    for i in range(len(CeNO2)):
-        if not np.isnan(CeNO2[i]):
-            contadores[1] += CeNO2[i]
-            prendido[1] += 1
-        if not np.isnan(CoNO2[i]):
-            contadores[2] += CoNO2[i]
-            prendido[2] += 1
-        if not np.isnan(BoNO2[i]):
-            contadores[0] += BoNO2[i]
-            prendido[0] += 1
-        if not np.isnan(PaNO2[i]):
-            contadores[3] += PaNO2[i]
-            prendido[3] += 1
-
-    emision = []
-    for i in range(len(contadores)):
-        if prendido[i] == 0:
-            emision.append(0)
-        else:
-            emision.append(contadores[i]/prendido[i])
-    return emision, competidores
-
-
-def mapa_toxico(CeNO2, CoNO2, BoNO2, PaNO2):
-    """Genera un mapa dependiendo de la toxicidad de cada estacion asigna distintos iconos y el radio es el promedio de emision"""
-    coordenadas, nombre_estacion, promx, promy = cargo_datos_estaciones(
-        'estaciones-ambientales.csv')
-    # colores = ['red', 'purple', 'blue', 'green']
-    colores = ['red', 'blue', 'green', 'purple']
-    zeros, competidores = estadistica_gral(CeNO2, CoNO2, BoNO2, PaNO2)
-    upSortpeq(zeros, competidores, coordenadas, colores)
-    print(competidores)
-    print(zeros)
-
-    iconos = ["fa-question-circle-o", "recycle",
-              "bomb", "glyphicon-fire"]
-    m = folium.Map(location=[promy, promx], zoom_start=12.5)
-    for j in range(len(zeros)):
-        if j == 3:
-            folium.Marker(coordenadas[j],
-                          # popup=f"<i>Estacion {nombre_estacion[i]}</i>",
-                          tooltip=f"Estacion {competidores[j]}",
-                          icon=folium.Icon(color=colores[j], icon=iconos[j])).add_to(m)
-        else:
-            folium.Marker(coordenadas[j],
-                          # popup=f"<i>Estacion {nombre_estacion[i]}</i>",
-                          tooltip=f"Estacion {competidores[j]}",
-                          icon=folium.Icon(color=colores[j], icon=iconos[j], prefix="fa")).add_to(m)
-        folium.Circle(
-            radius=zeros[j]*50,
-            location=coordenadas[j],
-            tooltip=f"Emision de NO2 promedio",
-            color=colores[j],
-            fill=True,
-        ).add_to(m)
-    return m
-
-
-# %% CORRIDA GENERAL
-
-# Ubicacion de los archivos en carpeta del programa
-archivocsv = "calidad-aire.csv"
 archivoEstaciones = "estaciones-ambientales.csv"
+archivocsv = "calidad-aire.csv"# Ubicacion de los archivos en carpeta del programa
 
-# 01 Fechas. Convertimos las fechas y creamos la lista de la misma desde el archivo csv
-fechas = convertir_fechas(archivocsv)
+def crearParámetrosNecesarios(archivocsv):
+    fechas = convertir_fechas(archivocsv)# 01 Fechas. Convertimos las fechas y creamos la lista de la misma desde el archivo csv
+    CeNO2, CoNO2, BoNO2, PaNO2 = crearListasNO2(archivocsv)# 02 NO2. Generamos las listas de emision de cada estacion a partir del archivocsv
+    quickSort(fechas, CeNO2, CoNO2, BoNO2, PaNO2)# 03 Ordenamiento de las listas - QUICKSORT
+    listaDeSemanas = extraer_semanas(fechas)# 04 Semanas. Generacion de las listas de indices de los dias de cada semana
+    fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem = obtener_promedio(
+        fechas, listaDeSemanas, CeNO2, CoNO2, BoNO2, PaNO2)# 06 Promedio Semanal
+    return fechas,CeNO2,CoNO2,BoNO2,PaNO2,fechasInicio,CeMeansem,CoMeansem,BoMeansem,PaMeansem
 
-# 02 NO2. Generamos las listas de emision de cada estacion a partir del archivocsv
-CeNO2, CoNO2, BoNO2, PaNO2 = crearListasNO2(archivocsv)
-
-# 03 Ordenamiento de las listas generadas con metodo Upsort (en BonusTrack al final del archivo)
-# UPSORT: Este metodo es mas intuitivo algoritmicamente pero es lento, se recomienda guardar las listas una vez ordenadas
-# upSort(fechas, CeNO2, CoNO2, BoNO2, PaNO2) #metodo de ordenamiento
-# Guardado y lectura de las listas
-# guardar_listas(fechas, CeNO2, CoNO2, BoNO2, PaNO2)  # Guardado de las listas
-# fechas, CeNO2, CoNO2, BoNO2, PaNO2 = leer_listas() # Lectura de las listas
-
-# 03 QUICKSORT segundo metodo de ordenamiento
-# Este metodo es mas rapido, por lo que no es necesario guardar las listas
-quickSort(fechas, CeNO2, CoNO2, BoNO2, PaNO2)
+fechas,CeNO2,CoNO2,BoNO2,PaNO2,fechasInicio,CeMeansem,CoMeansem,BoMeansem,PaMeansem=crearParámetrosNecesarios(archivocsv)
+print("Listas y parámetros generados!")
 
 
-# 04 Semanas. Generacion de las listas de cada semana
-listaDeSemanas = extraer_semanas(fechas)
-
-# 06 Promedio Semanal
-fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem = obtener_promedio(
-    fechas, listaDeSemanas, CeNO2, CoNO2, BoNO2, PaNO2)
-
-# 07 Mapas semanales
-ratios = crearListasDeRatios(fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem, 1000)
-
-print("Termine de procesar")
+ratios = crearListasDeRatios(fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem, 1000)# 07 Mapas semanales
 
 
 # 08 GRAFICOS
 # %%  Mapa Coordenadas
-mapa_fecha(ratios, 300)  # probar 200, 400,157,'2020-05-18'
+mapa_fecha(ratios, todas=True)  # Crea los mapas semanales en su totalidad o para una dada fecha que le especifiquemos.
 
 
 # %% Grafico Plot y Scatter
@@ -820,7 +664,9 @@ crearGraficoPlot(fechasInicio, CeMeansem, CoMeansem,
                  BoMeansem, PaMeansem, suavizado=False)
 crearGraficoScatter(fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem)
 
-# %% Grafico de emisiones totales
+
+#%% 09 El sensor más apagado
+print("El segundo sensor más apagado fue el de",elSensorMasApagado(CeNO2, CoNO2, BoNO2))
 crearGraficoScatter_totales(archivocsv)
 
 
@@ -834,81 +680,3 @@ mapa_longitudinal()
 # %% Mapa de Toxicidad
 mapa_toxico(CeNO2, CoNO2, BoNO2, PaNO2)
 
-# %%
-# BONUS TRACK #################################################################################
-###############################################################################################
-
-# UPSORT ######################################################################################
-
-
-def minPos(lista):
-    """FUNCIÓN AUXILIAR de upSort, busca y devuelve la posición del minimo de una lista que le dés"""
-    posMin = 0
-    for i in range(len(lista)):
-        if lista[i] < lista[posMin]:
-            posMin = i
-    return posMin
-
-
-def upSort(fechas, a, b, c, d):
-    """FUNCIÓN PRINCIPAL. Ordena la lista fechas, y en paralelo tambien cambia las respectivas
-    posiciones en las otras listas. basado en el algoritmo de ordenamiento upSort"""
-    for i in range(len(fechas)):
-        if i % 50 == 0:
-            print(i)
-        posMin = i+minPos(fechas[i:])
-        fechas[i], fechas[posMin] = fechas[posMin], fechas[i]
-        a[i], a[posMin] = a[posMin], a[i]
-        b[i], b[posMin] = b[posMin], b[i]
-        c[i], c[posMin] = c[posMin], c[i]
-        d[i], d[posMin] = d[posMin], d[i]
-    return fechas, a, b, c, d
-
-# Breakpoint Guardar y Leer #############################################################################
-
-def guardar_listas(fechas, CeNO2, CoNO2, BoNO2, PaNO2):
-    with open("listas/fechas.txt", "w") as archivo:
-        for element in fechas:
-            archivo.write(element.strftime("%Y, %m, %d, %H, %M") + "\n")
-    with open("listas/CeNO2.txt", "w") as archivo:
-        for element in CeNO2:
-            archivo.write(str(element) + "\n")
-    with open("listas/CoNO2.txt", "w") as archivo:
-        for element in CoNO2:
-            archivo.write(str(element) + "\n")
-    with open("listas/BoNO2.txt", "w") as archivo:
-        for element in BoNO2:
-            archivo.write(str(element) + "\n")
-    with open("listas/PaNO2.txt", "w") as archivo:
-        for element in PaNO2:
-            archivo.write(str(element) + "\n")
-
-def leer_listas():
-    fechas = []
-    CeNO2 = []
-    CoNO2 = []
-    BoNO2 = []
-    PaNO2 = []
-    with open('listas/fechas.txt', 'r') as archivo:
-        for line in archivo:
-            linea = line[:-1]
-            fechas.append(dt.datetime.strptime(linea, "%Y, %m, %d, %H, %M"))
-    with open("listas/CeNO2.txt", "r") as archivo:
-        for line in archivo:
-            linea = line[:-1]
-            CeNO2.append(float(linea))
-    with open("listas/CoNO2.txt", "r") as archivo:
-        for line in archivo:
-            linea = line[:-1]
-            CoNO2.append(float(linea))
-    with open("listas/BoNO2.txt", "r") as archivo:
-        for line in archivo:
-            linea = line[:-1]
-            BoNO2.append(float(linea))
-    with open("listas/PaNO2.txt", "r") as archivo:
-        for line in archivo:
-            linea = line[:-1]
-            PaNO2.append(float(linea))
-    return fechas, CeNO2, CoNO2, BoNO2, PaNO2
-
-# %%
