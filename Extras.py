@@ -1,4 +1,4 @@
-# BONUS TRACK #################################################################################
+#%% BONUS TRACK #################################################################################
 
 # Funciones Adicionales y extras del TP_final
 
@@ -11,6 +11,7 @@
 # Guardado y lectura de las listas
 # guardar_listas(fechas, CeNO2, CoNO2, BoNO2, PaNO2)  # Guardado de las listas
 # fechas, CeNO2, CoNO2, BoNO2, PaNO2 = leer_listas() # Lectura de las listas
+
 
 
 def minPos(lista):
@@ -85,7 +86,8 @@ def leer_listas():
 
 
 #EXTRA GRÁFICOS ##########################################################################################
-import TP_final
+# from  TP_final import crearListasDeRatios
+# from  TP_final import cargo_datos_estaciones
 import numpy as np  # usada para detectar nans
 import folium  # Libreria para mapas
 from folium import plugins  # Distintos graficos de Folium
@@ -93,43 +95,31 @@ import datetime as dt
 from datetime import datetime, timedelta
 import plotly.express as px  # graficos desde otra libreria
 import math  # usada para detectar nans
+import csv
+# from TP_final import cargo_datos_estaciones,crearListasDeRatios
 
-
-# 07 Mapa Folium A lo largo del tiempo
-def mapa_longitudinal(fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem):
+# ARCHIVOS ESTACIONES ##
+def cargo_datos_estaciones_1(ubicacion_arch):
     """
-    Funcion que crea mapas para las estaciones a lo largo del tiempo. 
+    A partir del archivo de las estaciones genera distintas listas de utilidad para los mapas
     """
-    # Lectura del archivo estaciones para generar listas
-    coordenadas, nombre_estacion, promx, promy = TP_final.cargo_datos_estaciones(
-        'estaciones-ambientales.csv')
-
-    # Se crean los ratios
-    ratios_heat = TP_final.crearListasDeRatios(
-        fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem, 0.8)
-
-    # Se crean las coordenadas iniciales
-    initial_data = coordenadas
-
-    # Se crean los datos para todas las semanas
-    move_data = np.random.normal(size=(4, 2)) * 0
-    data = [(initial_data + move_data * i).tolist()
-            for i in range(len(fechasInicio))]
-
-    # Se agregan los datos de los ratios creados
-    for i in range(len(data)):
-        for e in range(len(data[i])):
-            data[i][e].append([ratios_heat[nombre_estacion[e]][i]])
-    dias = []
-
-    for e in fechasInicio:  # Creamos los labels
-        dias.append(datetime.strftime(e, "%Y-%m-%d"))
-    # Se grafica
-    m = folium.Map([promy, promx], tiles="CartoDB Dark_Matter", zoom_start=13)
-    hm = plugins.HeatMapWithTime(data, gradient={
-        0.0: 'blue', 0.2: 'lime', 0.4: 'yellow', 0.6: 'orange', 0.8: 'red'}, min_opacity=0.4, max_opacity=2, radius=50, index=dias)
-    hm.add_to(m)
-    return m
+    coordenadas = []
+    valoresx = []
+    valoresy = []
+    nombre_estacion = []
+    # Lectura del archivo y se guardan los valores de interes en distintas listas
+    with open(ubicacion_arch, 'r', encoding="utf8") as archivo:
+        filas = csv.reader(archivo, delimiter=';')
+        next(filas)
+        for line in filas:
+            coordenadas.append(
+                [float(line[1].replace(',', '.')), float(line[0].replace(',', '.'))])
+            valoresx.append(float(line[0].replace(',', '.')))
+            valoresy.append(float(line[1].replace(',', '.')))
+            nombre_estacion.append(line[2])
+    promx = sum(valoresx) / len(valoresx)
+    promy = sum(valoresy) / len(valoresy)
+    return coordenadas, nombre_estacion, promx, promy
 
 
 # 08  Scatter Interactivo con Pyexpress 
@@ -207,7 +197,7 @@ def estadistica_gral(CeNO2, CoNO2, BoNO2, PaNO2):
 
 def mapa_toxico(CeNO2, CoNO2, BoNO2, PaNO2):
     """Genera un mapa dependiendo de la toxicidad de cada estacion asigna distintos iconos y el radio es el promedio de emision"""
-    coordenadas, nombre_estacion, promx, promy = TP_final.cargo_datos_estaciones(
+    coordenadas, nombre_estacion, promx, promy = cargo_datos_estaciones_1(
         'estaciones-ambientales.csv')
     colores = ['red', 'blue', 'green', 'purple']
     zeros, competidores = estadistica_gral(CeNO2, CoNO2, BoNO2, PaNO2)
@@ -235,3 +225,57 @@ def mapa_toxico(CeNO2, CoNO2, BoNO2, PaNO2):
             fill=True,
         ).add_to(m)
     return m
+
+
+
+# %%
+
+
+# # EXTRA Mapa Folium A lo largo del tiempo
+
+# def mapa_longitudinal(fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem):
+#     """
+#     Funcion que crea mapas para las estaciones a lo largo del tiempo.
+#     """
+#     # Lectura del archivo estaciones para generar listas
+#     coordenadas, nombre_estacion, promx, promy = cargo_datos_estaciones(
+#         'estaciones-ambientales.csv')
+
+#     # Se crean los ratios
+#     ratios_heat = crearListasDeRatios(
+#         fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaMeansem, 0.8)
+
+#     # Se crean las coordenadas iniciales
+#     initial_data = coordenadas
+
+#     # Se crean los datos para todas las semanas
+#     move_data = np.random.normal(size=(4, 2)) * 0
+#     data = [(initial_data + move_data * i).tolist()
+#             for i in range(len(fechasInicio))]
+
+#     # Se agregan los datos de los ratios creados
+#     for i in range(len(data)):
+#         for e in range(len(data[i])):
+#             data[i][e].append([ratios_heat[nombre_estacion[e]][i]])
+#     dias = []
+
+#     for e in fechasInicio:  # Creamos los labels
+#         dias.append(datetime.strftime(e, "%Y-%m-%d"))
+#     # Se grafica
+#     m = folium.Map([promy, promx], tiles="CartoDB Dark_Matter", zoom_start=13)
+#     hm = plugins.HeatMapWithTime(data, gradient={
+#         0.0: 'blue', 0.2: 'lime', 0.4: 'yellow', 0.6: 'orange', 0.8: 'red'}, min_opacity=0.4, max_opacity=2, radius=50, index=dias)
+#     hm.add_to(m)
+#     return m
+
+# from Extras import mapa_toxico, crearGraficoScatter_pyexpress
+
+# # Grafico Scatter Pyexp: Promedios Emisiones semanales
+# crearGraficoScatter_pyexpress(
+#     fechasInicio,  CeMeansem, CoMeansem, BoMeansem, PaMeansem)  # Semanales
+
+# # Mapa Logintudinal
+# mapa_longitudinal(fechasInicio,  CeMeansem, CoMeansem, BoMeansem, PaMeansem)
+
+# # Mapa de Toxicidad
+# mapa_toxico(CeNO2, CoNO2, BoNO2, PaNO2)
