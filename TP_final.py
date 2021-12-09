@@ -635,7 +635,7 @@ print("El sensor más apagado fue el de Palermo, el segundo el de", elSensorMasA
 crearGraficoMedicionesDirectas(archivocsv)
 
 
-# %% EXTRAS #############################################################################################
+# %% EXTRAS/BONUSTRACK #############################################################################################
 import numpy as np
 from Extras import mapa_promedios_totales_estacion, crearGraficoScatter_pyexpress
 
@@ -675,17 +675,20 @@ def mapas_semanales_evolucion(fechasInicio, CeMeansem, CoMeansem, BoMeansem, PaM
     hm.add_to(m)
     return m
 
-# Interactive-Movie: Evolucion de las emisiones semanales de NO2 a lo largo del tiempo.
+
+# INTERACTIVE-MOVIE.
+# Evolucion de las emisiones semanales de NO2 a lo largo del tiempo.
 #mapas_semanales_evolucion(fechasInicio,  CeMeansem, CoMeansem, BoMeansem, PaMeansem)
 
-# Mapa de Promedios totales de emision de NO2 para cada estacion, en el rango de los anios estudiados
+# MAPA PROMEDIOS TOTALES.
+# De emision de NO2 para cada estacion, en el rango de los años en cuestión (2009-2021).
 #mapa_promedios_totales_estacion(CeNO2, CoNO2, BoNO2, PaNO2)
 
 
 
 
-
-# CONFLICTIVO. Grafico Scatter Pyexp: Promedios Emisiones semanales
+# SCATTER PYEXP.
+# Grafico Scatter Pyexp: Promedios Emisiones semanales.
 #crearGraficoScatter_pyexpress(fechasInicio,  CeMeansem, CoMeansem, BoMeansem, PaMeansem)  # Semanales
 
 # %%
